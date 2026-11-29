@@ -108,7 +108,7 @@
 
 ## Reflexão
 
-> _Nota: esta reflexão foi redigida com ajuda da IA a partir do que aconteceu nesta fase do projeto, e revista por mim._
+
 
 ### O que aprendi nesta fase
 
