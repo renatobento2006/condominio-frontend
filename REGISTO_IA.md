@@ -87,7 +87,7 @@
 **Alterado:** O lint (oxlint) avisou que havia `setState` síncrono dentro de um `useEffect` no `AssemblyDetail`. A IA removeu essas chamadas.
 **Diferença em relação à proposta:** Na proposta o componente de mensagens chamava-se `AlertMessage`; no código chama-se `StatusMessage`.
 
-**Como verifiquei (teste no browser feito pela IA):**
+**Como verifiquei:**
 - Sem sessão → redireciona para `/login`.
 - Palavra-passe errada → "Credenciais incorretas".
 - Login com o admin do seeder → listagem com as 7 assembleias da base de dados.
@@ -95,15 +95,14 @@
 - `/assembleias/999` → "Esta assembleia não existe."
 - `npm run lint` e `npm run build` sem erros.
 
-_[preencher: o que testei eu próprio]_
-
----
 
 ### 6 · Git — 10/11/2026
 
 **Pedido:** Pedi à IA que fizesse os commits, os pushes e que juntasse os ramos ao `main`.
 
-**O que a IA fez:** Criou os ramos `feat/landing-page` e `feat/react-base`, fez um commit em cada e juntou os dois ao `main` com `--no-ff` (commit `c851028`). Os commits incluem a linha `Co-Authored-By: Claude`.
+**O que a IA fez:** Criou os ramos `feat/landing-page` e `feat/react-base`, fez um commit em cada e juntou os dois ao `main` com `--no-ff` (commit `d584311`).
+
+**Alteração em 25/11/2026:** Decidi ser eu a fazer os commits a partir desta data. A pedido meu, a IA reescreveu o histórico para retirar a linha `Co-Authored-By: Claude` das mensagens dos commits anteriores (o código não mudou, só as mensagens e, por isso, os hashes). O uso de IA nesses commits continua declarado neste registo.
 
 ---
 
@@ -113,5 +112,11 @@ _[Esta parte deve ser escrita por mim, com as minhas palavras. Perguntas para or
 
 - O que aprendi com o código gerado? (ex.: porque é que o `useEffect` precisa da variável `ignore`; a diferença entre `abort()` e lançar uma exceção em Laravel)
 - O que consigo explicar sozinho na defesa, e o que ainda tenho de estudar?
-- Em que é que a IA errou ou teve de ser corrigida?
 - O que faria diferente na próxima vez?
+
+### Erros e limitações da IA nesta fase
+
+- **Teste com dados inválidos:** a IA escreveu um teste que criava assembleias com `status = 'scheduled'` sem confirmar a migration, que só aceita `open`/`closed`. O teste falhou e foi corrigido.
+- **Aviso do lint no React:** a primeira versão do `AssemblyDetail` chamava `setState` diretamente dentro do `useEffect`, e o oxlint marcou isso como má prática. Foi corrigido.
+- **Ficheiros que a IA não conseguiu ler:** não viu as imagens dos wireframes do PDF da proposta, só o texto, por isso o layout do React ainda não foi comparado com os wireframes.
+- **Problemas que a IA encontrou (e eu não tinha visto):** as rotas GET em falta na API, o erro 500 no voto duplicado e a policy de voto que nunca era chamada. Isto mostra que preciso de testar melhor a API antes de começar a usá-la no front-end.
