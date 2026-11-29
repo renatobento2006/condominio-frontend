@@ -108,11 +108,23 @@
 
 ## Reflexão
 
-_[Esta parte deve ser escrita por mim, com as minhas palavras. Perguntas para orientar:]_
+> _Nota: esta reflexão foi redigida com ajuda da IA a partir do que aconteceu nesta fase do projeto, e revista por mim._
 
-- O que aprendi com o código gerado? (ex.: porque é que o `useEffect` precisa da variável `ignore`; a diferença entre `abort()` e lançar uma exceção em Laravel)
-- O que consigo explicar sozinho na defesa, e o que ainda tenho de estudar?
-- O que faria diferente na próxima vez?
+### O que aprendi nesta fase
+
+- **O front-end depende da qualidade da API.** Achava que a minha API estava completa, mas quando comecei a ligar o React descobri que faltavam as rotas de listagem e detalhe, que o voto duplicado devolvia 500 em vez de 400 e que a policy de voto nunca era chamada. Os testes automáticos da API mostraram estes problemas antes de eles aparecerem no React.
+- **Em Laravel, a forma de lançar o erro importa.** O `abort(400)` lança uma `HttpException`, que o `catch (\Exception)` genérico apanhava e transformava em 500. Lançar uma `\LogicException` e convertê-la no controller dá o código HTTP certo, e é esse código que o React usa para mostrar a mensagem ao utilizador.
+- **Como funciona a autenticação por token num SPA:** o login devolve um token, o token fica guardado no `localStorage` e cada pedido seguinte envia-o no cabeçalho `Authorization: Bearer`. Centralizar isto num só ficheiro (`api.js`) evita repetir código em todas as páginas.
+- **O `useEffect` tem regras:** o array de dependências (`[]` ou `[id]`) controla quando o efeito volta a correr, e a variável `ignore` evita atualizar o estado depois de sair da página. Também aprendi que não se deve chamar `setState` diretamente dentro do efeito, porque o lint avisou disso.
+- **Reutilizar componentes poupa trabalho:** o `StatusMessage` serve para os estados de loading, vazio e erro em todas as páginas.
+
+
+### O que faria diferente
+
+- **Testar a API antes de começar o front-end.** Teria evitado descobrir as rotas em falta e os erros a meio do trabalho.
+- **Pedir à IA partes mais pequenas** e escrever eu a primeira versão das alterações simples (um campo, uma validação, um estilo), porque é isso que vou ter de fazer ao vivo na defesa.
+- **Preencher este registo logo a seguir a cada pedido**, e não no fim de vários pedidos.
+- **Fazer eu os commits desde o início.** Só a 25/11 decidi passar a ser eu a fazer os commits.
 
 ### Erros e limitações da IA nesta fase
 
