@@ -58,6 +58,7 @@ export async function apiFetch(path, options = {}) {
 export const login = (email, password) =>
   apiFetch('/login', { method: 'POST', body: JSON.stringify({ email, password }) })
 
-export const getAssemblies = () => apiFetch('/assemblies')
+// signal (opcional) vem de um AbortController e permite cancelar o pedido
+export const getAssemblies = (signal) => apiFetch('/assemblies', { signal })
 
-export const getAssembly = (id) => apiFetch(`/assemblies/${id}`)
+export const getAssembly = (id, signal) => apiFetch(`/assemblies/${id}`, { signal })

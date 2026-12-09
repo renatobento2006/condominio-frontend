@@ -12,24 +12,21 @@ function AssemblyDetail() {
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    let ignore = false
+    const controller = new AbortController()
 
-    getAssembly(id)
-      .then((response) => {
-        if (!ignore) setAssembly(response.data)
-      })
+    getAssembly(id, controller.signal)
+      .then((response) => setAssembly(response.data))
       .catch((err) => {
-        if (!ignore) {
-          setError(err.status === 404 ? 'Esta assembleia não existe.' : err.message)
-        }
+        if (err.name === 'AbortError') return // pedido cancelado por nós
+        setError(err.status === 404 ? 'Esta assembleia não existe.' : err.message)
       })
       .finally(() => {
-        if (!ignore) setIsLoading(false)
+        if (!controller.signal.aborted) setIsLoading(false)
       })
 
-    return () => {
-      ignore = true
-    }
+    // Se o id mudar ou a página fechar, o pedido antigo é cancelado
+    // (evita condições de corrida: a resposta antiga nunca chega ao estado)
+    return () => controller.abort()
   }, [id]) // volta a correr se o id do URL mudar
 
   return (

@@ -10,24 +10,22 @@ function AssembliesList() {
 
   // useEffect com [] corre uma vez, quando a página aparece
   useEffect(() => {
-    // Se o utilizador sair da página antes da resposta chegar, ignoramos a resposta
-    // (e no modo StrictMode o React corre o efeito duas vezes em desenvolvimento).
-    let ignore = false
+    // AbortController cancela o pedido se o utilizador sair da página antes da
+    // resposta chegar (e no StrictMode o React corre o efeito duas vezes em dev).
+    const controller = new AbortController()
 
-    getAssemblies()
-      .then((response) => {
-        if (!ignore) setAssemblies(response.data)
-      })
+    getAssemblies(controller.signal)
+      .then((response) => setAssemblies(response.data))
       .catch((err) => {
-        if (!ignore) setError(err.message)
+        // AbortError = fomos nós que cancelámos; não é um erro para mostrar
+        if (err.name !== 'AbortError') setError(err.message)
       })
       .finally(() => {
-        if (!ignore) setIsLoading(false)
+        if (!controller.signal.aborted) setIsLoading(false)
       })
 
-    return () => {
-      ignore = true
-    }
+    // Função de limpeza: corre quando o componente desaparece
+    return () => controller.abort()
   }, [])
 
   return (
