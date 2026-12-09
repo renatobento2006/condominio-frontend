@@ -6,19 +6,25 @@ import { pedido } from '../api.js';
 export function useDados(caminho) {
   const [tentativa, setTentativa] = useState(0);
   // O resultado guarda a "chave" do pedido a que pertence (caminho + tentativa).
-  // Assim, quando o caminho muda (outra assembleia) ou se carrega em "Tentar novamente",
-  // os dados antigos deixam de contar e volta a aparecer "A carregar…".
-  const [resultado, setResultado] = useState({ chave: null, dados: null, erro: null });
+  // Quando o caminho muda (outra assembleia), os dados antigos deixam de contar
+  // e volta a aparecer "A carregar…". Ao recarregar o MESMO caminho (ex.: depois
+  // de votar), os dados antigos continuam visíveis até chegarem os novos.
+  const [resultado, setResultado] = useState({
+    chave: null,
+    caminho: null,
+    dados: null,
+    erro: null,
+  });
   const chave = caminho + '#' + tentativa;
 
   useEffect(() => {
     const controlador = new AbortController();
 
     pedido(caminho, { sinal: controlador.signal })
-      .then((dados) => setResultado({ chave, dados, erro: null }))
+      .then((dados) => setResultado({ chave, caminho, dados, erro: null }))
       .catch((erro) => {
         // AbortError = fomos nós que cancelámos (mudou o caminho ou saiu da página)
-        if (erro.name !== 'AbortError') setResultado({ chave, dados: null, erro });
+        if (erro.name !== 'AbortError') setResultado({ chave, caminho, dados: null, erro });
       });
 
     // Limpeza: cancela o pedido antigo (evita condições de corrida)
@@ -28,7 +34,7 @@ export function useDados(caminho) {
   const atual = resultado.chave === chave;
 
   return {
-    dados: atual ? resultado.dados : null,
+    dados: resultado.caminho === caminho ? resultado.dados : null,
     erro: atual ? resultado.erro : null,
     aCarregar: !atual,
     recarregar: () => setTentativa((t) => t + 1),

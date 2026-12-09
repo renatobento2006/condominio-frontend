@@ -296,7 +296,8 @@ a:hover {
   background: var(--cor-cal);
 }
 /* Desativado: percetível sem depender só da cor (cursor e opacidade, S03) */
-.botao:disabled {
+.botao:disabled,
+.botao[aria-disabled='true'] {
   opacity: 0.65;
   cursor: progress;
 }
@@ -371,7 +372,8 @@ a:hover {
 .campo label {
   font-weight: 700;
 }
-.campo input {
+/* Caixas de texto e listas; os botões de opção (radio) têm regras próprias mais abaixo */
+.campo :is(input:not([type='radio']), select) {
   min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
   font: inherit;
@@ -380,11 +382,11 @@ a:hover {
   border: 1px solid var(--cor-pedra); /* 3:1 contra o fundo: componente de interface (S03) */
   border-radius: var(--raio-controlo);
 }
-.campo input:hover {
+.campo :is(input:not([type='radio']), select):hover {
   border-color: var(--cor-tinta);
 }
 /* Campo inválido: borda mais grossa + mensagem em texto (nunca só a cor) */
-.campo input[aria-invalid='true'] {
+.campo :is(input, select)[aria-invalid='true'] {
   border: 2px solid var(--cor-erro);
 }
 .campo__erro {
@@ -535,12 +537,6 @@ a:hover {
   display: grid;
   gap: var(--espaco-2);
 }
-.contagem {
-  display: flex;
-  align-items: baseline;
-  gap: var(--espaco-1);
-  margin-bottom: var(--espaco-1);
-}
 .contagem__numero {
   font-size: 2.5rem;
   line-height: 1;
@@ -550,6 +546,140 @@ a:hover {
   margin: 0;
   color: var(--cor-pedra);
   font-size: 0.9375rem;
+}
+
+/* Resultados da votação */
+.resultados {
+  display: grid;
+  gap: var(--espaco-2);
+}
+.resultados__presencas {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+.resultados__fachada {
+  flex: none;
+  height: 7rem;
+  width: auto;
+}
+.resultados__texto {
+  margin: 0;
+}
+.resultados__legenda {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--cor-pedra);
+  font-size: 0.875rem;
+}
+
+/* Quórum: por atingir em latão (pede atenção), atingido em azulejo; o texto diz qual é */
+.quorum {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--cor-latao);
+  background: var(--cor-latao-fundo);
+  border-left: 4px solid currentColor;
+  border-radius: var(--raio-placa);
+}
+.quorum--atingido {
+  color: var(--cor-azulejo);
+  background: var(--cor-azulejo-claro);
+}
+
+/* Contagem por sentido: rótulo e número numa linha, barra por baixo (Grid: 2 colunas) */
+.sentidos {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+.sentidos__linha {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 0.25rem;
+}
+.sentidos dt {
+  font-weight: 600;
+}
+.sentidos dd {
+  margin: 0;
+  color: var(--cor-pedra);
+}
+.sentidos__barra {
+  grid-column: 1 / -1;
+  height: 0.5rem;
+  background: var(--cor-cal);
+  border-radius: var(--raio-placa);
+  overflow: hidden;
+}
+.sentidos__barra > span {
+  display: block;
+  height: 100%;
+  background: var(--cor-azulejo);
+}
+
+/* Formulário de voto */
+.voto {
+  padding-top: var(--espaco-2);
+  border-top: 1px solid var(--cor-linha);
+}
+.voto h3 {
+  margin: 0 0 var(--espaco-1);
+  font-size: 1.0625rem;
+}
+.voto__fracao {
+  margin: 0 0 var(--espaco-1);
+}
+.voto__sucesso {
+  margin: 0;
+  font-weight: 700;
+  color: var(--cor-azulejo);
+}
+.voto__sucesso:empty {
+  display: none;
+}
+
+/* Grupo de botões de opção: fieldset sem a moldura do browser */
+.opcoes {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.opcoes legend {
+  margin-bottom: 0.3rem;
+  padding: 0;
+  font-weight: 700;
+}
+/* Cada opção é uma linha inteira clicável, com alvo de toque grande */
+.opcoes__opcao {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--cor-linha);
+  border-radius: var(--raio-controlo);
+  cursor: pointer;
+}
+.opcoes__opcao + .opcoes__opcao {
+  margin-top: 0.4rem;
+}
+.opcoes__opcao:hover {
+  border-color: var(--cor-pedra);
+}
+/* Opção escolhida: borda e fundo (além do círculo preenchido do próprio radio) */
+.opcoes__opcao:has(input:checked) {
+  border-color: var(--cor-azulejo);
+  background: var(--cor-azulejo-claro);
+  font-weight: 700;
+}
+.opcoes__opcao input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--cor-azulejo);
 }
 
 /* Entrar */
