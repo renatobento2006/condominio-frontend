@@ -1,64 +1,61 @@
 // =========================================================
-// Ligação à API Laravel
-// Todas as chamadas passam por apiFetch(), que:
-//  1. junta o URL base da API
-//  2. envia o token (Bearer) guardado no localStorage
-//  3. transforma respostas de erro (4xx/5xx) em exceções com mensagem
+// api.js — a única porta de entrada para a API Laravel
+// Nenhum outro ficheiro conhece o endereço da API nem o cabeçalho Authorization.
 // =========================================================
+import { obterToken, guardarToken } from './sessao/sessao.js';
 
-// Pode ser mudado num ficheiro .env com VITE_API_URL=... (útil no deploy)
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000/api'
+// Endereço definido no .env (VITE_API_URL). É público: fica escrito no build.
+const API = import.meta.env.VITE_API_URL;
 
-const TOKEN_KEY = 'token'
-
-export function getToken() {
-  return localStorage.getItem(TOKEN_KEY)
+// Erro de um pedido à API, com o código de estado e os dados da resposta
+export class ErroAPI extends Error {
+  constructor(status, dados) {
+    super((dados && dados.message) || 'Erro ' + status);
+    this.name = 'ErroAPI';
+    this.status = status;
+    this.dados = dados; // num 422: dados.errors = { campo: ['mensagem', …] }
+  }
 }
 
-export function saveToken(token) {
-  localStorage.setItem(TOKEN_KEY, token)
+// O api.js não conhece o React. O SessaoProvider regista aqui a função a chamar
+// quando um pedido com token recebe 401 (token expirado ou apagado no servidor).
+let aoExpirar = null;
+export function definirAoExpirar(funcao) {
+  aoExpirar = funcao;
 }
 
-export function removeToken() {
-  localStorage.removeItem(TOKEN_KEY)
-}
+// Faz um pedido à API: junta o token, envia JSON, lê a resposta e lança ErroAPI se não for ok
+export async function pedido(caminho, opcoes = {}) {
+  const cabecalhos = { Accept: 'application/json' };
+  if (opcoes.corpo !== undefined) cabecalhos['Content-Type'] = 'application/json';
 
-export async function apiFetch(path, options = {}) {
-  const token = getToken()
+  const token = obterToken();
+  if (token) cabecalhos.Authorization = 'Bearer ' + token;
 
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers: {
-      // Accept: application/json faz o Laravel responder sempre em JSON (até nos erros)
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-      ...options.headers,
-    },
-  })
+  const resposta = await fetch(API + caminho, {
+    method: opcoes.metodo || 'GET',
+    headers: cabecalhos,
+    body: opcoes.corpo !== undefined ? JSON.stringify(opcoes.corpo) : undefined,
+    signal: opcoes.sinal, // AbortController: permite cancelar o pedido
+  });
 
-  // Algumas respostas podem vir sem corpo; nesse caso data fica null
-  const data = await response.json().catch(() => null)
+  // 204 = sucesso sem corpo (ex.: logout): chamar json() dava SyntaxError
+  const dados = resposta.status === 204 ? null : await resposta.json();
 
-  if (!response.ok) {
-    // Token inválido ou expirado: apagamos para o utilizador voltar ao login
-    if (response.status === 401 && token) {
-      removeToken()
+  if (!resposta.ok) {
+    if (resposta.status === 401 && token) {
+      guardarToken(null);
+      if (aoExpirar) aoExpirar();
     }
-
-    const error = new Error(data?.message ?? `Erro ${response.status}`)
-    error.status = response.status // ex.: 400 = voto duplicado, 404 = não existe
-    throw error
+    throw new ErroAPI(resposta.status, dados);
   }
 
-  return data
+  return dados;
 }
 
-// Funções específicas de cada endpoint (as páginas só usam estas)
-export const login = (email, password) =>
-  apiFetch('/login', { method: 'POST', body: JSON.stringify({ email, password }) })
-
-// signal (opcional) vem de um AbortController e permite cancelar o pedido
-export const getAssemblies = (signal) => apiFetch('/assemblies', { signal })
-
-export const getAssembly = (id, signal) => apiFetch(`/assemblies/${id}`, { signal })
+// Texto de um erro para mostrar a quem usa a página.
+// ErroAPI = o servidor respondeu (usa a mensagem dele); outro erro = não houve resposta.
+export function textoDoErro(erro) {
+  if (erro instanceof ErroAPI) return erro.message;
+  return 'Sem ligação ao servidor. Tente novamente dentro de momentos.';
+}

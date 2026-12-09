@@ -1,14 +1,50 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
-import './index.css'
-import App from './App.jsx'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createBrowserRouter, Navigate } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+import './index.css';
+import SessaoProvider from './sessao/SessaoProvider.jsx';
+import Layout from './componentes/Layout.jsx';
+import RotaProtegida from './componentes/RotaProtegida.jsx';
+import Entrar from './paginas/Entrar.jsx';
+import Assembleias from './paginas/Assembleias.jsx';
+import DetalheAssembleia from './paginas/DetalheAssembleia.jsx';
+import NaoEncontrado from './paginas/NaoEncontrado.jsx';
+
+// Tabela de rotas da SPA: as filhas aparecem dentro do <Outlet /> do Layout
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <Layout />,
+    children: [
+      { index: true, element: <Navigate to="/assembleias" replace /> },
+      { path: 'entrar', element: <Entrar /> },
+      {
+        path: 'assembleias',
+        element: (
+          <RotaProtegida>
+            <Assembleias />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'assembleias/:id',
+        element: (
+          <RotaProtegida>
+            <DetalheAssembleia />
+          </RotaProtegida>
+        ),
+      },
+      { path: '*', element: <NaoEncontrado /> },
+    ],
+  },
+]);
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {/* BrowserRouter liga o React ao URL do browser (necessário para as rotas) */}
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    {/* A sessão envolve o router: todas as páginas leem o utilizador com useSessao() */}
+    <SessaoProvider>
+      <RouterProvider router={router} />
+    </SessaoProvider>
   </StrictMode>,
-)
+);

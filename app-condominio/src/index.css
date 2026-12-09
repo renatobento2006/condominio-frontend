@@ -1,4 +1,5 @@
-/* Estilos globais da app React (CSS próprio, mobile-first) */
+/* Estilos globais da app React (CSS próprio, mobile-first: os estilos fora
+   das media queries são os do telemóvel) */
 :root {
   --cor-primaria: #1d4ed8;
   --cor-primaria-escura: #1e3a8a;
@@ -16,36 +17,77 @@
   background: var(--cor-fundo);
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-.container {
+body {
+  margin: 0;
+}
+
+/* O conteúdo ocupa a altura toda e o rodapé fica em baixo */
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.contentor {
   width: 100%;
   max-width: 60rem;
   margin-inline: auto;
   padding-inline: 1rem;
 }
 
-main.container { padding-block: 1.5rem; }
+.conteudo {
+  flex: 1;
+  padding-block: 1.5rem;
+}
 
-a { color: var(--cor-primaria); }
+a {
+  color: var(--cor-primaria);
+}
 
-/* Foco bem visível para navegação por teclado (R6) */
+/* Foco bem visível para quem navega por teclado (R6) */
 a:focus-visible,
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 3px solid var(--cor-primaria);
   outline-offset: 2px;
 }
 
-.skip-link { position: absolute; left: 1rem; top: -3rem; background: #fff; padding: 0.5rem; }
-.skip-link:focus { top: 0.5rem; }
+/* Ligação "Saltar para o conteúdo": escondida até receber o foco */
+.saltar {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  background: #fff;
+  padding: 0.5rem;
+  z-index: 10;
+}
+.saltar:focus {
+  top: 0.5rem;
+}
 
-/* ---------- Navbar ---------- */
-.navbar { background: var(--cor-primaria-escura); }
-.navbar a, .navbar .btn-link { color: #fff; }
+/* ---------- Cabeçalho ---------- */
+.topo {
+  background: var(--cor-primaria-escura);
+}
+.topo a,
+.topo .botao--ligacao,
+.topo__utilizador {
+  color: #fff;
+}
+.topo a:focus-visible,
+.topo button:focus-visible {
+  outline-color: #fff;
+}
 
-.navbar-inner {
+.topo__interior {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -54,10 +96,15 @@ input:focus-visible {
   padding-block: 0.75rem;
 }
 
-.logo { font-weight: 700; font-size: 1.25rem; text-decoration: none; }
+.marca {
+  font-weight: 700;
+  font-size: 1.25rem;
+  text-decoration: none;
+}
 
-.nav-list {
+.topo__menu {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
   list-style: none;
@@ -65,66 +112,163 @@ input:focus-visible {
   padding: 0;
 }
 
-.nav-list a[aria-current='page'] { font-weight: 700; }
+.topo__menu a[aria-current='page'] {
+  font-weight: 700;
+}
+
+.topo__utilizador {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ---------- Rodapé ---------- */
+.rodape {
+  border-top: 1px solid var(--cor-borda);
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+}
 
 /* ---------- Botões ---------- */
-.btn {
+.botao {
   font: inherit;
   cursor: pointer;
-  border: 0;
+  border: 1px solid var(--cor-texto-suave);
   border-radius: var(--raio);
+  background: var(--cor-cartao);
   padding: 0.6rem 1.2rem;
 }
-.btn-primary { background: var(--cor-primaria); color: #fff; font-weight: 600; }
-.btn-primary:hover { background: var(--cor-primaria-escura); }
-.btn-primary:disabled { opacity: 0.7; cursor: wait; }
-.btn-link { background: none; padding: 0; text-decoration: underline; }
+.botao--principal {
+  background: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  color: #fff;
+  font-weight: 600;
+}
+.botao--principal:hover {
+  background: var(--cor-primaria-escura);
+}
+.botao:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.botao--ligacao {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+}
 
 /* ---------- Formulários ---------- */
-.form { display: grid; gap: 1rem; max-width: 24rem; }
-.campo { display: grid; gap: 0.25rem; }
-.campo label { font-weight: 600; }
+.formulario {
+  display: grid;
+  gap: 1rem;
+  max-width: 24rem;
+}
+.campo {
+  display: grid;
+  gap: 0.25rem;
+}
+.campo label {
+  font-weight: 600;
+}
 .campo input {
   font: inherit;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--cor-texto-suave);
   border-radius: var(--raio);
 }
+/* Campo inválido: borda vermelha + mensagem em texto (nunca só a cor) */
+.campo input[aria-invalid='true'] {
+  border: 2px solid var(--cor-erro);
+}
+.campo__erro {
+  color: var(--cor-erro);
+  font-size: 0.9rem;
+  margin: 0;
+  min-height: 1.4em; /* reserva o espaço: o formulário não salta quando aparece um erro */
+}
 
-/* ---------- Estados (loading / empty / error) ---------- */
-.status { padding: 0.75rem 1rem; border-radius: var(--raio); background: var(--cor-cartao); border: 1px solid var(--cor-borda); }
-.status-error { color: var(--cor-erro); border-color: var(--cor-erro); }
+/* ---------- Estados (a carregar / vazio / erro) ---------- */
+.estado {
+  padding: 0.75rem 1rem;
+  border-radius: var(--raio);
+  background: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+}
+.estado--erro {
+  color: var(--cor-erro);
+  border-color: var(--cor-erro);
+}
+.estado--erro p {
+  margin-top: 0;
+}
 
 /* ---------- Cartões ---------- */
-.card-list {
+.lista-cartoes {
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: 1fr;   /* mobile: 1 coluna */
+  grid-template-columns: 1fr; /* telemóvel: 1 coluna */
   gap: 1rem;
 }
 
-.card {
+.cartao {
   background: var(--cor-cartao);
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio);
   padding: 1rem;
+  height: 100%;
 }
-.card-title { margin: 0 0 0.5rem; font-size: 1.15rem; }
-
-.card-meta {
+.cartao__titulo {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+.cartao__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   color: var(--cor-texto-suave);
-  margin: 0;
+  margin: 0 0 0.25rem;
 }
 
-.badge { font-size: 0.85rem; font-weight: 600; padding: 0.1rem 0.6rem; border-radius: 999px; }
-.badge-open { background: #dcfce7; color: #14532d; }
-.badge-closed { background: #e5e7eb; color: #374151; }
+.etiqueta {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: #e0e7ff;
+  color: #1e3a8a;
+}
+.etiqueta--open {
+  background: #dcfce7;
+  color: #14532d;
+}
+.etiqueta--closed {
+  background: #e5e7eb;
+  color: #374151;
+}
 
+/* A ordem de trabalhos vem da API com quebras de linha (\n) */
+.ordem-trabalhos {
+  white-space: pre-line;
+}
+
+/* 48em (768px): a esta largura cabem dois cartões lado a lado
+   com o título ainda numa largura de leitura confortável */
 @media (min-width: 48em) {
-  .card-list { grid-template-columns: repeat(2, 1fr); }
+  .lista-cartoes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Respeitar quem pede menos movimento ao sistema operativo */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
