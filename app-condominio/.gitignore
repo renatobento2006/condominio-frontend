@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Variáveis de ambiente (o .env.example vai para o Git como modelo)
+.env
+.env.production
