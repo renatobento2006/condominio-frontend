@@ -9,7 +9,8 @@
 
 | Ferramenta | Modelo | Para quê |
 |---|---|---|
-| Claude Code (app Claude para desktop) | Claude Opus 5.5 | Gerar código, rever a API, testar no browser, fazer commits |
+| Claude Code (app Claude para desktop) | Claude Opus 5.5 | Gerar código, rever a API, testar no browser, fazer commits (até 25/11; a partir daí só indica os comandos e sou eu que faço os commits) |
+| Skill `frontend-design` do Claude Code | — | Propor a identidade visual da app (09/12) |
 
 ---
 
@@ -106,6 +107,156 @@
 
 ---
 
+### 7 · Rever o protótipo com os apontamentos das aulas — 09/12/2026
+
+**Contexto:** Achei o projeto demasiado simples
+
+**Pedido:** Pedi à IA que comparasse o projeto com o que é ensinado nas aulas.
+
+**Resposta da IA:** Um plano em 5 fases: (0) corrigir a API, (1) refazer o React com os padrões das aulas, (2) publicar para o P3, (3) funcionalidades de escrita, (4) landing page, (5) Lighthouse, README e treino da defesa. 
+
+**Aceite:** O plano, pela ordem proposta.
+**Como verifiquei:** Comparei o plano com os requisitos R1–R8 e com a grelha de avaliação do enunciado.
+
+---
+
+### 8 · Fase 0: corrigir a API Laravel — 09/12/2026
+
+**Pedido:** Pedi à IA que preparasse a API para o que o React precisa.
+
+**O que a IA fez (no repositório `condominio-api`, que passou a ser um repositório Git próprio no GitHub):**
+- `GET /user` (quem é o dono do token) e `POST /logout` (apaga o token); o login passou a devolver também o utilizador.
+- Rotas de gestão só para o administrador (middleware `role:admin`) e Policies para o proprietário só ver e pagar o que é seu.
+- Validação das assembleias com `FormRequest` (erro 422), resultados com quórum de 50% + 1 e `POST /assemblies/{id}/close`, que recusa encerrar sem quórum (400).
+- `DatabaseSeeder` com dados de demonstração: um prédio de 8 frações, 6 proprietários (um tem duas frações), quotas de outubro a dezembro com dívidas e pagamentos parciais, 4 assembleias e 3 ocorrências.
+- CORS lido do `.env` (`CORS_ALLOWED_ORIGINS`) e mensagens de validação em português (`lang/pt_PT/validation.php`).
+- 16 testes novos em `tests/Feature/SessionAndPermissionsTest.php`.
+
+**Erros encontrados e corrigidos durante o trabalho:**
+- Uma assembleia acabada de criar vinha com `status: null`. O valor por omissão da base de dados não era lido de volta para o modelo. Foi um teste automático que o apanhou; o serviço passou a pôr `'open'` explicitamente.
+- O `AssemblyResultResource` usava `$this->campo` num array (só funciona com modelos). Passou a `$this['campo']`.
+- Os ficheiros de cache `bootstrap/cache/packages.php` e `services.php` foram para o primeiro commit. Criei um `.gitignore` nessa pasta e retirei-os com `git rm --cached`.
+- As mensagens de erro 422 vinham em inglês ("The password field is required."). Foi o teste no browser que o mostrou.
+
+**Como verifiquei:** `php artisan test` (30 testes a passar) e pedidos com `curl`: login, `/user`, 403 de um proprietário a criar uma assembleia, CORS aceite para `localhost:5173` e recusado para outra origem, logout seguido de 401.
+
+---
+
+### 9 · Fase 1: refazer o React com os padrões das aulas — 09/12/2026
+
+**Pedido:** Pedi à IA que refizesse a app React a seguir os nomes e os padrões dos apontamentos (S08–S13), em vez de soluções genéricas.
+
+**O que a IA gerou:**
+- `api.js` como na aula: `pedido(caminho, { metodo, corpo, sinal })`, a classe `ErroAPI` (com `status` e `dados`) e o tratamento do 204 e do 401.
+- Sessão com Context: `SessaoContext`, `SessaoProvider` e o hook `useSessao`. Ao recarregar a página, a sessão é confirmada com `GET /user`.
+- Hooks próprios: `useDados` (pedido com `AbortController` e os 4 estados) e `useTitulo` (muda o `document.title` e põe o foco no `h1`, S13).
+- Router com `createBrowserRouter`, `Layout` com `<Outlet />` e `RotaProtegida` que lembra a página pedida (`state.de`).
+- Nomes em português, como nas aulas: `componentes/`, `paginas/`, `Entrar`, `Assembleias`, `DetalheAssembleia`, `MensagemEstado`…
+
+| Sugestão | Decisão | Porquê |
+|---|---|---|
+| Trocar `react-router-dom` por `react-router` 8 | Aceitei | É o pacote usado na sessão 13 |
+| Endereço da API no `.env` (`VITE_API_URL`) | Aceitei | Permite usar outro endereço na versão publicada sem mudar o código |
+| Formulários com `noValidate` e erros 422 junto a cada campo | Aceitei | A validação fica na API e o utilizador vê a mensagem ao lado do campo certo |
+
+**Problema encontrado:** o `npm audit` mostrou uma vulnerabilidade crítica no pacote `shell-quote` (usado pelo `concurrently`). Corrigida com `npm audit fix`.
+
+**Como verifiquei (no browser, com a IA):** sem sessão → `/entrar`; login vazio → erros por campo com `aria-invalid`; palavra-passe errada → "Credenciais incorretas"; lista e detalhe; `/assembleias/999` → "Esta assembleia não existe."; recarregar mantém a sessão; token inválido → "A sua sessão expirou" e volta à página pedida depois do login; "Sair" apaga o token no browser e na base de dados. `npm run lint` e `npm run build` sem erros.
+**Testado por mim:** corri a app com `npm run dev:all` e experimentei com as contas do seeder.
+
+---
+
+### 10 · Fase 2: publicar a app (checkpoint P3) — 09/12/2026
+
+**Pedido:** Pedi à IA que preparasse a publicação do React e da API.
+
+**O que a IA fez:**
+- Procurou alojamento grátis para Laravel e escolheu o Render (serviço Docker). Escreveu o `Dockerfile` e o `docker/iniciar.sh`, que cria a base de dados SQLite com os dados de demonstração em cada arranque.
+- Trocou a página inicial da API (usava `@vite` e dava erro 500 no servidor) por uma resposta JSON `{"estado":"online"}`.
+- Criou o `vercel.json` para a Vercel devolver o `index.html` em todas as rotas da SPA.
+- Guiou-me na criação das contas e nas variáveis de ambiente (`VITE_API_URL` na Vercel, `CORS_ALLOWED_ORIGINS` no Render). As contas e os formulários foram preenchidos por mim.
+
+**Problemas encontrados:**
+- A IA não conseguiu testar a imagem Docker (não tenho Docker no PC); simulou os passos do arranque em modo de produção numa base de dados temporária.
+- O log do Render mostrou um aviso: o servidor só atendia um pedido de cada vez. A IA acrescentou `--no-reload` ao `php artisan serve`.
+- No primeiro preenchimento da Vercel, deixei o valor de exemplo `https://condominio-api-xxxx.onrender.com/api`. A IA viu na captura de ecrã e eu corrigi antes de publicar.
+
+**Resultado:** React em https://condominio-frontend-indol.vercel.app e API em https://condominio-api-fsb4.onrender.com.
+**Como verifiquei:** a IA testou a API publicada com `curl` (login, lista, 422 em português, CORS) e o site publicado no browser (login vazio com as mensagens da API, `/assembleias/3` aberto diretamente, página 404).
+**Limitação:** o Render grátis adormece ao fim de 15 minutos sem pedidos; o primeiro pedido seguinte demora cerca de 1 minuto.
+
+---
+
+### 11 · Identidade visual — 09/12/2026
+
+**Pedido:** Disse à IA que a interface tinha de melhorar, por ser uma UC de front-end, e pedi uma proposta dela que seguisse as dicas dos apontamentos de CSS (S03–S05).
+
+**O que a IA propôs e gerou:**
+- Identidade inspirada na entrada de um prédio português: azul azulejo, fundo caiado, latão para as assembleias abertas.
+- Componente `Fachada.jsx` (SVG): cada janela é uma fração; aparece no cabeçalho e no login.
+- Letra Atkinson Hyperlegible (desenhada para pessoas com baixa visão), guardada no projeto com `@fontsource`.
+- CSS reescrito: Grid para a estrutura e Flexbox dentro dos componentes (S04), `clamp()` no `h1`, `min(18rem, 100%)` e uma container query no cartão (S05), modo escuro com `prefers-color-scheme` só a mudar variáveis, contrastes calculados (mínimo 5,5:1), breakpoints em `em` com a justificação em comentário.
+
+| Sugestão | Decisão | Porquê |
+|---|---|---|
+| Carregar a letra do Google Fonts | Rejeitada pela IA, concordei | Com `@fontsource` não há pedidos a servidores externos |
+| Tirar o contorno do `h1` que o `useTitulo` foca | Aceitei, só com rato | `[tabindex='-1']:focus:not(:focus-visible)`: com teclado o contorno continua (S03: nunca `outline: none` sem alternativa) |
+
+**Erro encontrado ao testar:** no modo escuro, as janelas acesas da fachada apagavam-se. A regra `.fachada__janela` do modo escuro tinha a mesma especificidade que `.fachada__janela--acesa` e, por vir depois, vencia (cascata, S03). Corrigido repetindo a regra das janelas acesas dentro do modo escuro.
+**Como verifiquei:** no browser, a 375px, 768px e 1280px, em modo claro e escuro, e com `document.documentElement.scrollWidth` para confirmar que não havia scroll horizontal.
+**Por fazer:** correr o Lighthouse (Acessibilidade ≥ 90, R6). 
+
+---
+
+### 12 · Votar e mostrar os resultados com quórum — 09/12/2026
+
+**Pedido:** Pedi à IA que fizesse a votação nas assembleias.
+
+**O que a IA gerou:**
+- API: os resultados passaram a incluir a lista de frações e se cada uma já votou (`fractions`), **sem o sentido do voto**. Teste novo que confirma que o voto não aparece.
+- `FormularioVoto.jsx`: formulário controlado com `fieldset`/`legend` e botões de opção (S02); lista para escolher a fração só quando há mais do que uma; erros 422 por campo e 400/403 numa mensagem geral.
+- `ResultadosVotacao.jsx`: fachada com as janelas das frações que votaram acesas, quórum ("Faltam 2.") e contagem por sentido de voto.
+- O administrador pode registar o voto de qualquer fração (como numa procuração); a Policy da API já o permitia.
+
+**Erros encontrados ao testar no browser, e corrigidos:**
+1. **O foco desaparecia depois de votar:** um botão com `disabled` perde o foco e quem usa teclado voltava ao início da página. Passou a `aria-disabled`, com `if (aEnviar) return;` para evitar votos repetidos.
+2. **A página "piscava" depois de votar:** o `useDados` apagava os dados ao recarregar, o título mudava e o `useTitulo` mandava o foco para o `h1`. Agora, ao recarregar o mesmo endereço, os dados antigos ficam visíveis até chegarem os novos.
+3. **Quando o formulário desaparece** (já não há frações para votar), o foco ia para o `<body>`. Agora vai para a mensagem de sucesso (`role="status"`), com um `useEffect` que só sincroniza o foco do DOM.
+4. As frações apareciam por ordem alfabética ("2.º Dto" antes de "2.º Esq"); passaram a seguir a ordem do prédio.
+
+**Como verifiquei:** no browser, com o Pedro Costa (duas frações): votar vazio → "O campo fração é obrigatório." e "O campo voto é obrigatório."; votar com cada fração → as janelas acendem (3 → 4 → 5) e o quórum passa a "atingido". Com o administrador, votei só com o teclado e confirmei onde ficava o foco. `php artisan test`: 30 testes a passar.
+
+---
+
+### 13 · Convocar e encerrar assembleias — 09/12/2026
+
+**Pedido:** Pedi à IA a página para o administrador convocar assembleias e o botão para as encerrar.
+
+**O que a IA gerou:**
+- `NovaAssembleia.jsx` (rota `/assembleias/nova`, só para o administrador): título, data e hora (`datetime-local` com `min` para não deixar escolher datas passadas) e ordem de trabalhos. Depois de convocar, abre a assembleia criada com um aviso enviado no `state` da navegação.
+- `RotaProtegida` com a prop `soAdmin`: um proprietário vê "Sem permissão" (e a API responde 403 se ele tentar o pedido à mão).
+- `EncerrarAssembleia.jsx`: botão que só aparece com quórum e uma janela de confirmação `<dialog>` com `showModal()` (o foco fica dentro da janela e a tecla Esc fecha-a).
+- API: nomes dos campos e mensagem da data próprios no `StoreAssemblyRequest`, e um teste que confirma que o formato do `datetime-local` (`2027-02-10T19:00`) é aceite.
+
+**Erros encontrados ao testar, e corrigidos:**
+1. A mensagem da data dizia "tem de ser uma data igual ou posterior a **today**". Passou a "A data da assembleia não pode ser no passado." O erro da ordem de trabalhos dizia "descrição"; passou a usar o mesmo nome do formulário.
+2. **A janela de confirmação abria com o foco em "Encerrar"**: um Enter distraído encerrava a assembleia. O `autoFocus` do React não funciona com `showModal()` (só atua quando o elemento é criado). O foco passou a ir para "Cancelar" por código.
+3. **Especificidade:** no link "Nova assembleia", `a:hover` (0,1,1) vencia `.botao--principal` (0,1,0) e o texto ficava azul-escuro sobre fundo azul. Corrigido em `.botao--principal:hover` (0,2,0).
+
+**Como verifiquei:** no browser: proprietário em `/assembleias/nova` → "Sem permissão" e `POST /assemblies` com o token dele → 403; formulário vazio → três erros em português; data passada → a mensagem nova; dados válidos → abre a assembleia 5 com o aviso; encerrar sem quórum → sem botão; com quórum → janela com o foco em "Cancelar", Esc fecha, encerrar só com o teclado → etiqueta "Encerrada". `php artisan test`: 31 testes a passar.
+
+---
+
+### 14 · Decisão: sem registo público de utilizadores — 09/12/2026
+
+**Pergunta minha:** "No futuro vai haver registo?"
+
+**Resposta da IA:** Propôs **não** haver registo público ("Criar conta"). Num condomínio, qualquer pessoa podia criar conta e votar nas assembleias ou ver as quotas dos vizinhos, e só a administração sabe quem é dono de cada fração. Em vez disso, o administrador regista os proprietários (`POST /owners`, que a API já tem só para o admin).
+
+**Decisão:** Concordei. A página "Novo proprietário" (só admin) fica para a Fase 3.
+
+---
+
 ## Reflexão
 
 
@@ -132,3 +283,13 @@
 - **Aviso do lint no React:** a primeira versão do `AssemblyDetail` chamava `setState` diretamente dentro do `useEffect`, e o oxlint marcou isso como má prática. Foi corrigido.
 - **Ficheiros que a IA não conseguiu ler:** não viu as imagens dos wireframes do PDF da proposta, só o texto, por isso o layout do React ainda não foi comparado com os wireframes.
 - **Problemas que a IA encontrou (e eu não tinha visto):** as rotas GET em falta na API, o erro 500 no voto duplicado e a policy de voto que nunca era chamada. Isto mostra que preciso de testar melhor a API antes de começar a usá-la no front-end.
+
+### Erros e limitações da IA em dezembro (fases 0 a 3)
+
+- **Testes automáticos apanharam erros da IA:** a assembleia criada com `status: null` e o `AssemblyResultResource` a ler um array como se fosse um modelo.
+- **O teste no browser apanhou o que os testes não apanham:** mensagens em inglês, a janela de confirmação com o foco no botão perigoso, o foco perdido depois de votar, a página a "piscar" ao recarregar e as janelas da fachada apagadas no modo escuro. Nenhum destes erros dava aviso no lint nem no build.
+- **Conhecimento desatualizado ou incompleto:** a IA usou primeiro `autoFocus` na janela `<dialog>`, que não funciona com `showModal()`.
+- **Cascata e especificidade (S03):** dois erros de CSS da IA foram de especificidade (`a:hover` contra `.botao--principal`, e duas regras com o mesmo peso em que vencia a última). É exatamente o que se treinou na sessão 3.
+- **Coisas que a IA não conseguiu verificar sozinha:** a imagem Docker (não há Docker no meu PC) e o Lighthouse.
+
+
