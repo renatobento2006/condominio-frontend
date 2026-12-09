@@ -2,6 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
+// Letra Atkinson Hyperlegible, guardada no próprio projeto (sem pedidos ao Google Fonts)
+import '@fontsource-variable/atkinson-hyperlegible-next';
 import './index.css';
 import SessaoProvider from './sessao/SessaoProvider.jsx';
 import Layout from './componentes/Layout.jsx';

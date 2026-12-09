@@ -1,10 +1,11 @@
 import { Link, NavLink, useNavigate } from 'react-router';
 import { useSessao } from '../sessao/useSessao.js';
+import Fachada from './Fachada.jsx';
 
 // Cabeçalho com a marca, a navegação e a sessão.
 // Lê o utilizador do contexto (useSessao), sem precisar de props.
 export default function Cabecalho() {
-  const { utilizador, sair } = useSessao();
+  const { utilizador, eAdmin, sair } = useSessao();
   const navegar = useNavigate();
 
   async function terminarSessao() {
@@ -16,34 +17,32 @@ export default function Cabecalho() {
     <header className="topo">
       <div className="contentor topo__interior">
         <Link to="/" className="marca">
+          <Fachada className="marca__fachada" />
           CondoGest
         </Link>
 
-        <nav aria-label="Principal">
-          <ul className="topo__menu">
-            {utilizador ? (
-              <>
-                {/* NavLink acrescenta aria-current="page" ao link da página atual */}
-                <li>
-                  <NavLink to="/assembleias">Assembleias</NavLink>
-                </li>
-                <li className="topo__utilizador">
-                  Olá, {utilizador.name}
-                  {utilizador.role === 'admin' && <span className="etiqueta">Admin</span>}
-                </li>
-                <li>
-                  <button type="button" className="botao botao--ligacao" onClick={terminarSessao}>
-                    Sair
-                  </button>
-                </li>
-              </>
-            ) : (
+        {utilizador && (
+          <nav className="topo__nav" aria-label="Principal">
+            <ul className="topo__menu">
+              {/* NavLink acrescenta aria-current="page" ao link da página atual */}
               <li>
-                <NavLink to="/entrar">Entrar</NavLink>
+                <NavLink to="/assembleias">Assembleias</NavLink>
               </li>
-            )}
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        )}
+
+        {utilizador && (
+          <div className="topo__sessao">
+            <p className="topo__utilizador">
+              {utilizador.name}
+              {eAdmin && <span className="etiqueta etiqueta--admin">Administração</span>}
+            </p>
+            <button type="button" className="botao botao--discreto" onClick={terminarSessao}>
+              Sair
+            </button>
+          </div>
+        )}
       </div>
     </header>
   );

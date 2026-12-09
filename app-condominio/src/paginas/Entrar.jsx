@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router';
 import { ErroAPI, textoDoErro } from '../api.js';
 import { useSessao } from '../sessao/useSessao.js';
 import { useTitulo } from '../hooks/useTitulo.js';
+import Fachada from '../componentes/Fachada.jsx';
 
 const VAZIO = { email: '', password: '' };
 
@@ -42,63 +43,74 @@ export default function Entrar() {
   }
 
   return (
-    <section className="entrar" aria-labelledby="titulo-entrar">
-      <h1 id="titulo-entrar" ref={titulo} tabIndex={-1}>
-        Entrar
-      </h1>
+    <div className="entrar">
+      {/* Painel de apresentação: decorativo no telemóvel, ao lado do formulário em ecrãs largos */}
+      <div className="entrar__apresentacao">
+        <Fachada className="entrar__fachada" acesas={['4-1', '3-0', '2-0', '2-1', '1-1']} />
+        <p className="entrar__texto">Assembleias, votações e quotas do seu prédio, num só sítio.</p>
+      </div>
 
-      {sessaoExpirada && (
-        <p className="estado" role="status">
-          A sua sessão expirou. Entre de novo para continuar.
+      <section className="entrar__formulario" aria-labelledby="titulo-entrar">
+        <h1 id="titulo-entrar" ref={titulo} tabIndex={-1}>
+          Entrar
+        </h1>
+        <p className="entrar__ajuda">
+          Use o email e a palavra-passe que recebeu da administração do condomínio.
         </p>
-      )}
 
-      {/* noValidate: a validação é feita pela API (422), com a mensagem junto ao campo */}
-      <form className="formulario" onSubmit={submeter} noValidate>
-        <div className="campo">
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            value={campos.email}
-            onChange={mudar}
-            aria-invalid={Boolean(erros.email)}
-            aria-describedby="erro-email"
-          />
-          <p id="erro-email" className="campo__erro">
-            {erros.email?.[0]}
-          </p>
-        </div>
-
-        <div className="campo">
-          <label htmlFor="password">Palavra-passe</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            value={campos.password}
-            onChange={mudar}
-            aria-invalid={Boolean(erros.password)}
-            aria-describedby="erro-password"
-          />
-          <p id="erro-password" className="campo__erro">
-            {erros.password?.[0]}
-          </p>
-        </div>
-
-        {erroGeral && (
-          <p className="estado estado--erro" role="alert">
-            {erroGeral}
+        {sessaoExpirada && (
+          <p className="estado estado--aviso" role="status">
+            A sua sessão expirou. Entre de novo para continuar.
           </p>
         )}
 
-        <button type="submit" className="botao botao--principal" disabled={aEnviar}>
-          {aEnviar ? 'A entrar…' : 'Entrar'}
-        </button>
-      </form>
-    </section>
+        {/* noValidate: a validação é feita pela API (422), com a mensagem junto ao campo */}
+        <form className="formulario" onSubmit={submeter} noValidate>
+          <div className="campo">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={campos.email}
+              onChange={mudar}
+              aria-invalid={Boolean(erros.email)}
+              aria-describedby="erro-email"
+            />
+            <p id="erro-email" className="campo__erro">
+              {erros.email?.[0]}
+            </p>
+          </div>
+
+          <div className="campo">
+            <label htmlFor="password">Palavra-passe</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              value={campos.password}
+              onChange={mudar}
+              aria-invalid={Boolean(erros.password)}
+              aria-describedby="erro-password"
+            />
+            <p id="erro-password" className="campo__erro">
+              {erros.password?.[0]}
+            </p>
+          </div>
+
+          {erroGeral && (
+            <p className="estado estado--erro" role="alert">
+              {erroGeral}
+            </p>
+          )}
+
+          <button type="submit" className="botao botao--principal" disabled={aEnviar}>
+            {aEnviar ? 'A entrar…' : 'Entrar'}
+          </button>
+        </form>
+      </section>
+    </div>
   );
 }
