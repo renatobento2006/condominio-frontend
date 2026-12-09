@@ -28,6 +28,9 @@ export default function Cabecalho() {
               <li>
                 <NavLink to="/assembleias">Assembleias</NavLink>
               </li>
+              <li>
+                <NavLink to="/fracoes">{eAdmin ? 'Frações' : 'As minhas frações'}</NavLink>
+              </li>
             </ul>
           </nav>
         )}

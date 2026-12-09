@@ -257,6 +257,25 @@
 
 ---
 
+### 15 · Frações, saldo e pagamento de quotas — 09/12/2026
+
+**Pedido:** Pedi à IA as páginas das frações e das quotas: o proprietário vê as suas frações, o saldo e o histórico e paga quotas; o administrador vê todas as frações e quem deve.
+
+**O que a IA gerou:**
+- Antes de desenhar as páginas, confirmou as rotas que a API já tinha: `GET /apartments` (o admin recebe todas, o proprietário só as suas), `GET /apartments/{id}` (histórico e totais calculados pela API) e `POST /fees/{fee}/pay`. Não foi preciso criar rotas novas.
+- `Fracoes.jsx` (rota `/fracoes`): lista com a placa da porta, o estado das quotas e uma frase de resumo. O administrador vê o nome do proprietário e tem um filtro (caixa de seleção controlada) para ver só as frações com dívida.
+- `DetalheFracao.jsx` (rota `/fracoes/:id`): painel do saldo numa lista de descrição (`<dl>`) e o histórico numa `<table>` com `th scope="row"` para o mês. Em ecrãs estreitos a tabela desliza dentro de uma região com `tabIndex={0}`, para se poder deslizar com o teclado.
+- `PagarQuota.jsx`: janela `<dialog>` com o valor em falta já preenchido. Dá para pagar só uma parte. Os erros 422 aparecem no campo e os 400/403 numa mensagem geral.
+- API: o `PayFeeRequest` passou a ter nomes e mensagens em português e a recusar valores acima do que falta ("Só faltam 25,00 € para pagar esta quota."). Antes, a API aceitava e cortava o valor sem avisar. Fiz 6 testes novos em `FeePaymentTest.php`.
+
+**Erros encontrados, e corrigidos:**
+1. **Fuga de informação (encontrada pela própria IA ao rever o código):** a primeira versão validava o valor antes de verificar a permissão. Um vizinho que tentasse pagar a quota de outro recebia um 422 a dizer "Só faltam X €", ficando a saber quanto o outro devia. A verificação passou para o `authorize()` do `FormRequest`, que corre **antes** das regras, e agora devolve 403. Há um teste que o confirma.
+2. **Ordem das frações:** "1.º Dto" aparecia antes de "1.º Esq", porque a API ordenava o `door_number` como texto. É o mesmo erro da interação 12, que da outra vez só foi corrigido no React. Desta vez corrigiu-se na API (ordenar por piso e pelo `id`), que é onde nasce o problema.
+
+**Como verifiquei:** no browser, com a API local. O João Silva vê só a sua fração, com tudo pago; em `/fracoes/2` aparece "Esta fração não é sua" (403). O administrador vê 8 frações e o filtro deixa 7. Na fração 4.º Esq tentei pagar 30 € em novembro (faltavam 25 €): apareceu a mensagem no campo. Paguei 25 €: a janela fechou, o saldo baixou e o foco foi para o aviso. A tecla Esc fecha a janela e devolve o foco ao botão "Pagar". Um pagamento parcial de 10 € deu "Faltam 35,00 €". No telemóvel (375 px), a página não desliza na horizontal. `php artisan test`: 37 testes a passar.
+
+---
+
 ## Reflexão
 
 

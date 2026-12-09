@@ -302,6 +302,11 @@ a.botao {
   color: var(--cor-tinta);
   background: var(--cor-cal);
 }
+/* Botão pequeno, dentro de tabelas (alvo de 36px: acima dos 24px pedidos pela WCAG 2.2) */
+.botao--pequeno {
+  min-height: 2.25rem;
+  padding: 0.2em 0.9em;
+}
 /* Desativado: percetível sem depender só da cor (cursor e opacidade, S03) */
 .botao:disabled,
 .botao[aria-disabled='true'] {
@@ -321,7 +326,9 @@ a.botao {
   color: var(--cor-pedra);
   background: var(--cor-cal);
 }
-.etiqueta--open {
+/* Pede atenção (latão): assembleia aberta, quota por pagar */
+.etiqueta--open,
+.etiqueta--pendente {
   color: var(--cor-latao);
   background: var(--cor-latao-fundo);
   border-color: color-mix(in srgb, var(--cor-latao) 35%, transparent);
@@ -521,6 +528,103 @@ a.botao {
   }
 }
 
+/* Cartão de fração: em vez da folha de data, a placa da porta (latão, como à entrada do prédio).
+   Reaproveita a grelha do .cartao; só muda a primeira coluna. */
+.cartao--fracao {
+  grid-template-columns: 5rem 1fr;
+}
+.cartao__placa {
+  grid-area: data;
+  align-self: center;
+  padding: 0.45rem 0.3rem;
+  text-align: center;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--cor-latao);
+  background: var(--cor-latao-fundo);
+  border: 1px solid color-mix(in srgb, var(--cor-latao) 35%, transparent);
+  border-radius: var(--raio-placa);
+}
+@container (min-width: 34em) {
+  .cartao--fracao {
+    grid-template-columns: 5.5rem 1fr auto;
+  }
+}
+
+/* Filtro (caixa de seleção) da lista de frações */
+.filtro {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  justify-self: start;
+  cursor: pointer;
+}
+.filtro input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--cor-azulejo);
+}
+
+/* Saldo da fração: termo à esquerda, valor à direita (Grid de 2 colunas) */
+.saldo {
+  display: grid;
+  margin: 0;
+}
+.saldo__linha {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--espaco-2);
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--cor-linha);
+}
+.saldo dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums; /* algarismos com a mesma largura: os valores alinham */
+}
+.saldo__linha--total {
+  border-bottom: 0;
+  font-weight: 800;
+  font-size: 1.125rem;
+}
+/* Com dívida: cor de latão, mas o termo "Em dívida" e o valor é que informam */
+.saldo__linha--divida {
+  color: var(--cor-latao);
+}
+
+/* Tabela de quotas: desliza na horizontal em ecrãs estreitos, sem alargar a página */
+.tabela {
+  overflow-x: auto;
+}
+.tabela table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+}
+.tabela :is(th, td) {
+  padding: 0.6rem 0.5rem;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--cor-linha);
+}
+.tabela thead th {
+  font-size: 0.875rem;
+  color: var(--cor-pedra);
+}
+.tabela tbody th {
+  font-weight: 600;
+}
+.tabela tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+/* Valores em euros alinhados à direita, com algarismos da mesma largura.
+   ".tabela" à frente: (0,2,0) vence ".tabela :is(th, td)" (0,1,1), que alinha à esquerda */
+.tabela .tabela__numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 /* A ordem de trabalhos vem da API com quebras de linha (\n) */
 .ordem-trabalhos {
   white-space: pre-line;
@@ -559,6 +663,21 @@ a.botao {
 }
 .voltar a::before {
   content: '‹ ';
+}
+
+/* Detalhe da fração: saldo e quotas empilhados; lado a lado a partir de 56em */
+.detalhe-fracao {
+  display: grid;
+  gap: var(--espaco-2);
+}
+/* O painel das quotas tem o aviso por cima da tabela */
+.quotas {
+  display: grid;
+  gap: var(--espaco-2);
+  min-width: 0; /* deixa a tabela deslizar dentro do painel em vez de o alargar */
+}
+.quotas h2 {
+  margin: 0;
 }
 
 /* Detalhe: ordem de trabalhos + painel da votação */
@@ -801,6 +920,12 @@ a.botao {
 /* 56em (896px): a ordem de trabalhos mantém cerca de 65 caracteres por linha e
    ainda cabe a coluna da votação ao lado; abaixo disto ficam empilhadas */
 @media (min-width: 56em) {
+  /* Saldo numa coluna estreita à esquerda (fica primeiro, como no código); a tabela tem o resto */
+  .detalhe-fracao {
+    grid-template-columns: min(18rem, 100%) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--espaco-3);
+  }
   .detalhe {
     grid-template-columns: minmax(0, 1fr) min(18rem, 100%);
     align-items: start;

@@ -12,6 +12,8 @@ import Entrar from './paginas/Entrar.jsx';
 import Assembleias from './paginas/Assembleias.jsx';
 import DetalheAssembleia from './paginas/DetalheAssembleia.jsx';
 import NovaAssembleia from './paginas/NovaAssembleia.jsx';
+import Fracoes from './paginas/Fracoes.jsx';
+import DetalheFracao from './paginas/DetalheFracao.jsx';
 import NaoEncontrado from './paginas/NaoEncontrado.jsx';
 
 // Tabela de rotas da SPA: as filhas aparecem dentro do <Outlet /> do Layout
@@ -44,6 +46,22 @@ const router = createBrowserRouter([
         element: (
           <RotaProtegida>
             <DetalheAssembleia />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'fracoes',
+        element: (
+          <RotaProtegida>
+            <Fracoes />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'fracoes/:id',
+        element: (
+          <RotaProtegida>
+            <DetalheFracao />
           </RotaProtegida>
         ),
       },
