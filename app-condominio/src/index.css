@@ -42,6 +42,15 @@
   --espaco-2: 1rem;
   --espaco-3: 1.5rem;
   --espaco-4: 2.5rem;
+
+  /* Fachada do prédio (SVG): no claro usa as cores do azulejo; o modo escuro redefine-as */
+  --cor-fachada-corpo: var(--cor-azulejo);
+  --cor-fachada-cornija: var(--cor-azulejo-escuro);
+  --cor-fachada-janela: var(--cor-azulejo-claro);
+
+  /* Mudanças de cor no hover: curtas, para a resposta continuar imediata.
+     Desligadas para quem pede menos movimento (bloco prefers-reduced-motion, no fim) */
+  --transicao: 150ms ease-out;
 }
 
 /* ---------- 2. Base ---------- */
@@ -86,6 +95,7 @@ p {
 a {
   color: var(--cor-azulejo);
   text-underline-offset: 0.2em;
+  transition: color var(--transicao);
 }
 a:hover {
   color: var(--cor-azulejo-escuro);
@@ -120,7 +130,7 @@ a:hover {
 /* ---------- 3. Estrutura (Grid por fora, S04) ---------- */
 
 /* Cabeçalho, conteúdo e rodapé: a linha do meio (1fr) estica e o rodapé fica no fundo */
-#root {
+.app {
   min-height: 100vh;
   display: grid;
   grid-template-rows: auto 1fr auto;
@@ -158,16 +168,26 @@ a:hover {
   border-bottom: 1px solid var(--cor-linha);
 }
 
+/* Telemóvel: duas linhas com Grid (S04). Em cima a marca e a sessão, em baixo o menu
+   a toda a largura. Com Flexbox e flex-wrap ficavam três linhas (153px de cabeçalho). */
 .topo__interior {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'marca sessao'
+    'nav   nav';
   align-items: center;
   column-gap: var(--espaco-3);
   row-gap: var(--espaco-1);
   padding-block: 0.75rem;
 }
+.topo__nav {
+  grid-area: nav;
+}
 
 .marca {
+  grid-area: marca;
+  justify-self: start;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -199,6 +219,9 @@ a:hover {
   font-weight: 600;
   text-decoration: none;
   border-bottom: 3px solid transparent;
+  transition:
+    color var(--transicao),
+    border-color var(--transicao);
 }
 .topo__menu a:hover {
   color: var(--cor-tinta);
@@ -209,20 +232,22 @@ a:hover {
   border-bottom-color: var(--cor-azulejo);
 }
 
-/* Empurrar a sessão para a direita: a margem auto absorve o espaço livre (S04) */
+/* Sessão: nome e botão Sair, encostados à direita da sua coluna */
 .topo__sessao {
+  grid-area: sessao;
   display: flex;
   align-items: center;
   gap: var(--espaco-2);
-  margin-left: auto;
 }
+/* No telemóvel a etiqueta "Administração" fica por baixo do nome, para caber ao lado da marca */
 .topo__utilizador {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espaco-1);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
   margin: 0;
   font-weight: 600;
+  line-height: 1.2;
 }
 
 /* ---------- Rodapé ---------- */
@@ -240,19 +265,19 @@ a:hover {
 
 /* Fachada (SVG): as cores vêm das variáveis, por isso acompanha o modo escuro */
 .fachada__corpo {
-  fill: var(--cor-azulejo);
+  fill: var(--cor-fachada-corpo);
 }
 .fachada__cornija {
-  fill: var(--cor-azulejo-escuro);
+  fill: var(--cor-fachada-cornija);
 }
 .fachada__janela {
-  fill: var(--cor-azulejo-claro);
+  fill: var(--cor-fachada-janela);
 }
 .fachada__janela--acesa {
   fill: var(--cor-janela-acesa);
 }
 .fachada__porta {
-  fill: var(--cor-azulejo-escuro);
+  fill: var(--cor-fachada-cornija);
 }
 
 /* Botões */
@@ -270,6 +295,10 @@ a:hover {
   border: 2px solid currentColor;
   border-radius: var(--raio-controlo);
   cursor: pointer;
+  transition:
+    color var(--transicao),
+    background-color var(--transicao),
+    border-color var(--transicao);
 }
 .botao:hover {
   background: var(--cor-azulejo-claro);
@@ -411,6 +440,7 @@ a.botao {
   background: var(--cor-papel);
   border: 1px solid var(--cor-pedra); /* 3:1 contra o fundo: componente de interface (S03) */
   border-radius: var(--raio-controlo);
+  transition: border-color var(--transicao);
 }
 .campo :is(input:not([type='radio']), select, textarea):hover {
   border-color: var(--cor-tinta);
@@ -456,6 +486,7 @@ a.botao {
   row-gap: var(--espaco-1);
   align-items: start;
   padding: var(--espaco-2);
+  transition: background-color var(--transicao);
 }
 .cartao:hover {
   background: color-mix(in srgb, var(--cor-azulejo-claro) 45%, transparent);
@@ -834,6 +865,11 @@ a.botao {
   border-radius: var(--raio-controlo);
   cursor: pointer;
 }
+.opcoes__opcao {
+  transition:
+    background-color var(--transicao),
+    border-color var(--transicao);
+}
 .opcoes__opcao + .opcoes__opcao {
   margin-top: 0.4rem;
 }
@@ -894,6 +930,18 @@ a.botao {
 /* 52em (832px): a esta largura o formulário já tem a largura de leitura de que precisa
    (cerca de 26rem) e sobra espaço para a fachada ao lado, em vez de por cima */
 @media (min-width: 52em) {
+  /* Cabeçalho numa só linha: a esta largura cabem a marca, o menu ("As minhas frações")
+     e a sessão do administrador (nome, etiqueta e Sair) sem se apertarem */
+  .topo__interior {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'marca nav sessao';
+  }
+  .topo__utilizador {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--espaco-1);
+  }
+
   .entrar {
     grid-template-columns: 1fr 1fr;
     margin-top: var(--espaco-3);
@@ -952,22 +1000,13 @@ a.botao {
     --cor-janela-acesa: #ebc27a;
     --cor-erro: #f2a39c;
     --cor-erro-fundo: #3a1d1b;
-  }
-  /* No escuro a fachada usa tons fixos, para não ficar clara demais */
-  .fachada__corpo {
-    fill: #2f5e9e;
-  }
-  .fachada__cornija,
-  .fachada__porta {
-    fill: #1f416f;
-  }
-  .fachada__janela {
-    fill: #142133;
-  }
-  /* Repetida aqui: a regra de cima tem a mesma especificidade e, por vir depois,
-     apagava as janelas acesas (cascata: em empate vence a última, S03) */
-  .fachada__janela--acesa {
-    fill: var(--cor-janela-acesa);
+
+    /* No escuro a fachada usa tons próprios, para não ficar clara demais.
+       Como só mudam variáveis, as regras .fachada__* não se repetem aqui e a
+       janela acesa deixa de ser apagada pela cascata (era o erro da S03). */
+    --cor-fachada-corpo: #2f5e9e;
+    --cor-fachada-cornija: #1f416f;
+    --cor-fachada-janela: #142133;
   }
 }
 

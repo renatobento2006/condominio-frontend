@@ -276,6 +276,20 @@
 
 ---
 
+### 16 · Revisão do design com as regras da UC — 09/12/2026
+
+**Pedido:** Pedi à IA uma revisão do design da app, sem esquecer as dicas das sessões da UC.
+
+**O que a IA fez:** Leu os apontamentos das sessões 3, 4 e 5 e viu todas as páginas no browser, em modo claro, modo escuro e telemóvel (375 px). Calculou o contraste de todos os pares de cores do tema e todos passam o AA (o mais baixo é 5,5:1). Propôs 4 melhorias, e eu aceitei-as:
+1. **Cabeçalho no telemóvel:** passou de Flexbox com `flex-wrap` (três linhas, 153 px) para Grid com `grid-template-areas` (S04): a marca e a sessão em cima e o menu em baixo. Ficou com 109 px para o proprietário e 120 px para o administrador. A partir de 52em fica tudo numa linha, com a justificação do breakpoint num comentário (S05).
+2. **`#root` → `.app`:** era o único seletor de id, e o próprio CSS diz "só classes" (S03). O `Layout.jsx` passou a ter um `<div className="app">`.
+3. **Cores da fachada em variáveis:** no modo escuro, a fachada usava três hex soltos e tinha a regra das janelas acesas repetida por causa da cascata. Agora o modo escuro só muda as variáveis `--cor-fachada-…` e a regra repetida deixou de ser precisa.
+4. **Transições curtas no hover** (`--transicao: 150ms ease-out`) em botões, links, cartões, opções e campos. São desligadas pelo bloco `prefers-reduced-motion`.
+
+**Como verifiquei:** no browser: altura do cabeçalho medida antes e depois; no telemóvel, a página não desliza na horizontal; no modo escuro, as janelas acesas continuam acesas; a 840 px, o cabeçalho fica numa linha. O browser de teste tinha "reduzir movimento" ligado e a transição aparecia como `0s`, o que mostra que o bloco `prefers-reduced-motion` funciona. Lint e build sem erros. **Ficou por fazer:** correr o Lighthouse no Chrome.
+
+---
+
 ## Reflexão
 
 
