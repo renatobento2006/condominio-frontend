@@ -1,6 +1,8 @@
+import { Link } from 'react-router';
 import { textoDoErro } from '../api.js';
 import { useDados } from '../hooks/useDados.js';
 import { useTitulo } from '../hooks/useTitulo.js';
+import { useSessao } from '../sessao/useSessao.js';
 import CartaoAssembleia from '../componentes/CartaoAssembleia.jsx';
 import MensagemEstado from '../componentes/MensagemEstado.jsx';
 
@@ -11,6 +13,7 @@ const porData = (a, b) => a.date.localeCompare(b.date);
 // Listagem: GET /assemblies
 export default function Assembleias() {
   const titulo = useTitulo('Assembleias');
+  const { eAdmin } = useSessao();
   const { dados, erro, aCarregar, recarregar } = useDados('/assemblies');
   const assembleias = dados?.data ?? []; // os Resources do Laravel embrulham a lista em "data"
 
@@ -29,6 +32,12 @@ export default function Assembleias() {
             {abertas.length === 1 ? '1 aberta' : abertas.length + ' abertas'} e{' '}
             {encerradas.length === 1 ? '1 encerrada' : encerradas.length + ' encerradas'}
           </p>
+        )}
+        {/* Só o administrador convoca assembleias (a API devolve 403 aos outros) */}
+        {eAdmin && (
+          <Link to="/assembleias/nova" className="botao botao--principal pagina__acao">
+            Nova assembleia
+          </Link>
         )}
       </header>
 

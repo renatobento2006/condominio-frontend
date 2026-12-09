@@ -11,6 +11,7 @@ import RotaProtegida from './componentes/RotaProtegida.jsx';
 import Entrar from './paginas/Entrar.jsx';
 import Assembleias from './paginas/Assembleias.jsx';
 import DetalheAssembleia from './paginas/DetalheAssembleia.jsx';
+import NovaAssembleia from './paginas/NovaAssembleia.jsx';
 import NaoEncontrado from './paginas/NaoEncontrado.jsx';
 
 // Tabela de rotas da SPA: as filhas aparecem dentro do <Outlet /> do Layout
@@ -26,6 +27,15 @@ const router = createBrowserRouter([
         element: (
           <RotaProtegida>
             <Assembleias />
+          </RotaProtegida>
+        ),
+      },
+      {
+        // Rota fixa: o router prefere-a a 'assembleias/:id' (senão "nova" seria um id)
+        path: 'assembleias/nova',
+        element: (
+          <RotaProtegida soAdmin>
+            <NovaAssembleia />
           </RotaProtegida>
         ),
       },

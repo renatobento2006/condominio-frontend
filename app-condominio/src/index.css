@@ -274,12 +274,19 @@ a:hover {
 .botao:hover {
   background: var(--cor-azulejo-claro);
 }
+/* Links com aspeto de botão (ex.: "Nova assembleia") */
+a.botao {
+  text-decoration: none;
+}
 .botao--principal {
   color: var(--cor-sobre-azulejo);
   background: var(--cor-azulejo);
   border-color: var(--cor-azulejo);
 }
 .botao--principal:hover {
+  /* A cor repete-se aqui porque, num link (<a class="botao">), a:hover (0,1,1)
+     venceria .botao--principal (0,1,0); .botao--principal:hover tem (0,2,0) */
+  color: var(--cor-sobre-azulejo);
   background: var(--cor-azulejo-escuro);
   border-color: var(--cor-azulejo-escuro);
 }
@@ -365,6 +372,22 @@ a:hover {
   display: grid;
   gap: var(--espaco-1);
 }
+/* Botões no fim do formulário: lado a lado, e um por baixo do outro se não couberem */
+.formulario__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1);
+  margin-top: var(--espaco-1);
+}
+.campo textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+.campo__ajuda {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--cor-pedra);
+}
 .campo {
   display: grid;
   gap: 0.3rem;
@@ -373,7 +396,7 @@ a:hover {
   font-weight: 700;
 }
 /* Caixas de texto e listas; os botões de opção (radio) têm regras próprias mais abaixo */
-.campo :is(input:not([type='radio']), select) {
+.campo :is(input:not([type='radio']), select, textarea) {
   min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
   font: inherit;
@@ -382,11 +405,11 @@ a:hover {
   border: 1px solid var(--cor-pedra); /* 3:1 contra o fundo: componente de interface (S03) */
   border-radius: var(--raio-controlo);
 }
-.campo :is(input:not([type='radio']), select):hover {
+.campo :is(input:not([type='radio']), select, textarea):hover {
   border-color: var(--cor-tinta);
 }
 /* Campo inválido: borda mais grossa + mensagem em texto (nunca só a cor) */
-.campo :is(input, select)[aria-invalid='true'] {
+.campo :is(input, select, textarea)[aria-invalid='true'] {
   border: 2px solid var(--cor-erro);
 }
 .campo__erro {
@@ -515,6 +538,12 @@ a:hover {
   gap: var(--espaco-1);
   justify-items: start;
 }
+.pagina--estreita {
+  max-width: 42rem; /* formulário com largura de leitura confortável */
+}
+.pagina__acao {
+  margin-top: var(--espaco-1);
+}
 .pagina__resumo {
   margin: 0;
   color: var(--cor-pedra);
@@ -632,13 +661,36 @@ a:hover {
 .voto__fracao {
   margin: 0 0 var(--espaco-1);
 }
-.voto__sucesso {
+/* Aviso de sucesso (votar, encerrar, assembleia convocada) */
+.aviso {
   margin: 0;
   font-weight: 700;
   color: var(--cor-azulejo);
 }
-.voto__sucesso:empty {
+.aviso:empty {
   display: none;
+}
+
+/* Encerrar a assembleia (administrador) */
+.encerrar {
+  padding-top: var(--espaco-2);
+  border-top: 1px solid var(--cor-linha);
+}
+
+/* Janela de confirmação (<dialog>): o ::backdrop escurece o resto da página */
+.janela {
+  width: min(28rem, calc(100% - 2rem));
+  padding: var(--espaco-3);
+  color: var(--cor-tinta);
+  background: var(--cor-papel);
+  border: 1px solid var(--cor-linha);
+  border-radius: var(--raio-painel);
+}
+.janela::backdrop {
+  background: rgb(15 23 32 / 0.55);
+}
+.janela h2 {
+  margin-bottom: var(--espaco-1);
 }
 
 /* Grupo de botões de opção: fieldset sem a moldura do browser */

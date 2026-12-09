@@ -1,35 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { textoDoErro } from '../api.js';
 import { useDados } from '../hooks/useDados.js';
 import { useTitulo } from '../hooks/useTitulo.js';
 import { useSessao } from '../sessao/useSessao.js';
+import EncerrarAssembleia from '../componentes/EncerrarAssembleia.jsx';
 import EtiquetaEstado from '../componentes/EtiquetaEstado.jsx';
 import FormularioVoto from '../componentes/FormularioVoto.jsx';
 import MensagemEstado from '../componentes/MensagemEstado.jsx';
 import ResultadosVotacao from '../componentes/ResultadosVotacao.jsx';
 import { formatarData } from '../utils/formatarData.js';
 
-// Detalhe: GET /assemblies/{id}, com os resultados (GET .../results) e o voto (POST .../votes)
+// Detalhe: GET /assemblies/{id}, com os resultados (GET .../results), o voto (POST .../votes)
+// e, para o administrador, o encerramento (POST .../close)
 export default function DetalheAssembleia() {
   const { id } = useParams(); // o ":id" do endereço /assembleias/:id (é texto)
   const { eAdmin } = useSessao();
+  const local = useLocation(); // state.aviso: mensagem trazida da página "Nova assembleia"
 
   const detalhe = useDados('/assemblies/' + id);
   const votacao = useDados('/assemblies/' + id + '/results');
   // O proprietário recebe só as suas frações; o administrador recebe todas
   const apartamentos = useDados('/apartments');
 
-  // Mensagem de sucesso do último voto. Guarda o id: ao mudar de assembleia deixa de contar.
-  const [voto, setVoto] = useState({ id: null, texto: '' });
-  const mensagemVoto = useRef(null);
+  // Mensagem de sucesso da última ação (votar, encerrar).
+  // Guarda o id: ao mudar de assembleia deixa de contar.
+  const [aviso, setAviso] = useState({ id: null, texto: '' });
+  const mensagemAviso = useRef(null);
 
-  // Depois de votar, o foco vai para a mensagem de sucesso: o formulário pode desaparecer
-  // (já não há frações para votar) e quem usa teclado ficava sem saber onde está.
+  // Depois de uma ação, o foco vai para a mensagem de sucesso: o formulário ou o botão
+  // podem desaparecer e quem usa teclado ficava sem saber onde está.
   // É um efeito legítimo: sincroniza o foco do DOM depois de o React desenhar a mensagem.
   useEffect(() => {
-    if (voto.texto) mensagemVoto.current?.focus();
-  }, [voto]);
+    if (aviso.texto) mensagemAviso.current?.focus();
+  }, [aviso]);
 
   const assembleia = detalhe.dados?.data;
   const resultados = votacao.dados?.data;
@@ -42,8 +46,9 @@ export default function DetalheAssembleia() {
     .filter((fracao) => !jaVotaram.has(fracao.id))
     .sort((a, b) => a.id - b.id); // pela ordem do prédio (Esq antes de Dto)
 
-  function aoVotar(texto) {
-    setVoto({ id, texto });
+  // Depois de votar ou encerrar: mostra o aviso e volta a pedir os dados à API
+  function atualizarComAviso(texto) {
+    setAviso({ id, texto });
     detalhe.recarregar();
     votacao.recarregar();
   }
@@ -104,8 +109,8 @@ export default function DetalheAssembleia() {
             )}
 
             {/* Sempre presente: o leitor de ecrã anuncia o texto quando ele aparece (S12) */}
-            <p className="voto__sucesso" role="status" ref={mensagemVoto} tabIndex={-1}>
-              {voto.id === id ? voto.texto : ''}
+            <p className="aviso" role="status" ref={mensagemAviso} tabIndex={-1}>
+              {aviso.id === id ? aviso.texto : (local.state?.aviso ?? '')}
             </p>
 
             {assembleia.status === 'open' &&
@@ -116,10 +121,26 @@ export default function DetalheAssembleia() {
                   assembleiaId={id}
                   fracoes={disponiveis}
                   eAdmin={eAdmin}
-                  aoVotar={aoVotar}
+                  aoVotar={atualizarComAviso}
                 />
               ) : (
                 <p className="detalhe__nota">{textoSemVoto(minhas.length, eAdmin)}</p>
+              ))}
+
+            {/* Encerrar: só o administrador, e só com quórum (a API recusa sem ele, com 400) */}
+            {eAdmin &&
+              assembleia.status === 'open' &&
+              resultados &&
+              (resultados.quorum_validation.quorum_achieved ? (
+                <EncerrarAssembleia
+                  assembleiaId={id}
+                  titulo={assembleia.title}
+                  aoEncerrar={atualizarComAviso}
+                />
+              ) : (
+                <p className="detalhe__nota encerrar">
+                  Pode encerrar a assembleia quando houver quórum.
+                </p>
               ))}
 
             {assembleia.status === 'closed' && (
