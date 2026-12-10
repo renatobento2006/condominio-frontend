@@ -26,6 +26,12 @@ export default function Cabecalho() {
             <ul className="topo__menu">
               {/* NavLink acrescenta aria-current="page" ao link da página atual */}
               <li>
+                {/* end: sem ele, "/" ficava marcado como atual em todas as páginas */}
+                <NavLink to="/" end>
+                  Início
+                </NavLink>
+              </li>
+              <li>
                 <NavLink to="/assembleias">Assembleias</NavLink>
               </li>
               <li>

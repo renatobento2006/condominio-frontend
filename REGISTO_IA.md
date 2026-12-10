@@ -286,7 +286,26 @@
 3. **Cores da fachada em variáveis:** no modo escuro, a fachada usava três hex soltos e tinha a regra das janelas acesas repetida por causa da cascata. Agora o modo escuro só muda as variáveis `--cor-fachada-…` e a regra repetida deixou de ser precisa.
 4. **Transições curtas no hover** (`--transicao: 150ms ease-out`) em botões, links, cartões, opções e campos. São desligadas pelo bloco `prefers-reduced-motion`.
 
-**Como verifiquei:** no browser: altura do cabeçalho medida antes e depois; no telemóvel, a página não desliza na horizontal; no modo escuro, as janelas acesas continuam acesas; a 840 px, o cabeçalho fica numa linha. O browser de teste tinha "reduzir movimento" ligado e a transição aparecia como `0s`, o que mostra que o bloco `prefers-reduced-motion` funciona. Lint e build sem erros. **Ficou por fazer:** correr o Lighthouse no Chrome.
+**Como verifiquei:** no browser: altura do cabeçalho medida antes e depois; no telemóvel, a página não desliza na horizontal; no modo escuro, as janelas acesas continuam acesas; a 840 px, o cabeçalho fica numa linha. O browser de teste tinha "reduzir movimento" ligado e a transição aparecia como `0s`, o que mostra que o bloco `prefers-reduced-motion` funciona. Lint e build sem erros. **Lighthouse (corrido por mim no Chrome, depois desta interação):** Acessibilidade 100.
+
+---
+
+### 17 · Página inicial com painel — 10/12/2026
+
+**Pedido:** Achei a app demasiado simples e pedi à IA para melhorar o "dashboard", sem quebrar as regras de design das aulas.
+
+**O que a IA fez:** Explicou que a app não tinha painel: o endereço `/` saltava logo para a lista de assembleias. Criou a página **Início** (`Painel.jsx`) com dois pedidos que a app já usava (`GET /assemblies` e `GET /apartments`), sem rotas novas na API:
+- **Indicadores** (`Indicador.jsx`, componente reutilizável): o proprietário vê quanto deve e as assembleias abertas; o administrador vê as quotas por cobrar, as frações em dia (com uma barra) e as assembleias abertas. Arrumam-se com `repeat(auto-fit, minmax(13rem, 1fr))` (S04).
+- **Próxima assembleia** (`ProximaAssembleia.jsx`): a folha de data, "daqui a 8 dias", a fachada com as janelas acesas, o quórum e o que o utilizador tem de fazer ("Ainda falta votar com 2.º Esq e 2.º Dto." + botão "Votar agora").
+- **Quotas por cobrar** (`ListaDevedores.jsx`, só admin): as frações da maior dívida para a menor, numa `<ol>`, com uma barra proporcional. O proprietário vê as suas frações com o `CartaoFracao`, que já existia.
+- O cálculo das janelas acesas passou para `utils/desenhoDoPredio.js`, para servir também no painel. O menu tem agora "Início" (`NavLink` com `end`), e depois do login a app abre o painel.
+- As cores só aparecem como reforço: o texto diz sempre se está bem ou não, e as barras têm `aria-hidden` porque o número já está escrito ao lado.
+
+**Erros encontrados ao testar, e corrigidos:**
+1. **Área de grelha implícita (S04):** reaproveitei a folha de data do cartão (`.cartao__data`), que traz `grid-area: data`. Na grelha nova não havia nenhuma área com esse nome, por isso o browser criou uma implícita e o título da assembleia ficou espremido numa coluna estreita. Resolveu-se dando nomes às áreas com `grid-template-areas: 'data texto'`.
+2. O link "Ver todas as frações" tinha 22 px de altura; passou a ter 34 px, para ser mais fácil de tocar.
+
+**Como verifiquei:** no browser, com o Pedro Costa (duas frações em dívida: 90,00 €, e as duas por votar) e com o administrador (485,00 € por cobrar, 1 de 8 frações em dia, lista ordenada); modo claro e escuro; telemóvel a 375 px sem deslizamento horizontal; teclado: o foco começa no "Olá, …" e o Tab segue a ordem visual. Lint e build sem erros.
 
 ---
 

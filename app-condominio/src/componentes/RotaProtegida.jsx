@@ -33,7 +33,7 @@ function SemPermissao() {
       </h1>
       <p>Esta página é só para a administração do condomínio.</p>
       <p>
-        <Link to="/assembleias">Ver as assembleias</Link>
+        <Link to="/">Voltar ao início</Link>
       </p>
     </section>
   );

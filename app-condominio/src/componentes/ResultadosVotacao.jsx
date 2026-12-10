@@ -1,25 +1,11 @@
 import Fachada from './Fachada.jsx';
+import { desenhoDoPredio } from '../utils/desenhoDoPredio.js';
 
 const SENTIDOS = [
   { chave: 'favor', texto: 'A favor' },
   { chave: 'contra', texto: 'Contra' },
   { chave: 'abstencao', texto: 'Abstenção' },
 ];
-
-// Converte a lista de frações da API em janelas da fachada.
-// Em cada andar, as frações vêm ordenadas (Esq antes de Dto): a posição é a porta.
-function desenhoDoPredio(fracoes) {
-  const porAndar = {};
-  for (const fracao of fracoes) {
-    porAndar[fracao.floor] = [...(porAndar[fracao.floor] ?? []), fracao];
-  }
-  const andares = Math.max(...fracoes.map((f) => f.floor));
-  const portas = Math.max(...Object.values(porAndar).map((lista) => lista.length));
-  const acesas = Object.values(porAndar).flatMap((lista) =>
-    lista.flatMap((fracao, porta) => (fracao.voted ? [fracao.floor + '-' + porta] : [])),
-  );
-  return { andares, portas, acesas };
-}
 
 // Componente reutilizável: resultados de GET /assemblies/{id}/results.
 // A fachada é decorativa; toda a informação está também em texto.

@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 // Letra Atkinson Hyperlegible, guardada no próprio projeto (sem pedidos ao Google Fonts)
 import '@fontsource-variable/atkinson-hyperlegible-next';
@@ -9,6 +9,7 @@ import SessaoProvider from './sessao/SessaoProvider.jsx';
 import Layout from './componentes/Layout.jsx';
 import RotaProtegida from './componentes/RotaProtegida.jsx';
 import Entrar from './paginas/Entrar.jsx';
+import Painel from './paginas/Painel.jsx';
 import Assembleias from './paginas/Assembleias.jsx';
 import DetalheAssembleia from './paginas/DetalheAssembleia.jsx';
 import NovaAssembleia from './paginas/NovaAssembleia.jsx';
@@ -22,7 +23,15 @@ const router = createBrowserRouter([
     path: '/',
     element: <Layout />,
     children: [
-      { index: true, element: <Navigate to="/assembleias" replace /> },
+      {
+        // Página inicial: o painel com o resumo (antes, "/" saltava logo para as assembleias)
+        index: true,
+        element: (
+          <RotaProtegida>
+            <Painel />
+          </RotaProtegida>
+        ),
+      },
       { path: 'entrar', element: <Entrar /> },
       {
         path: 'assembleias',

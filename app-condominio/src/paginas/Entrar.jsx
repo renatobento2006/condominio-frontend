@@ -19,7 +19,7 @@ export default function Entrar() {
   const [aEnviar, setAEnviar] = useState(false);
 
   // Com sessão (ou logo após entrar), volta à página que tinha pedido
-  if (utilizador) return <Navigate to={local.state?.de ?? '/assembleias'} replace />;
+  if (utilizador) return <Navigate to={local.state?.de ?? '/'} replace />;
 
   // Atualiza o campo pelo atributo name e apaga o erro desse campo
   function mudar(evento) {
