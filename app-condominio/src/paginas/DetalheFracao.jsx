@@ -7,6 +7,7 @@ import { useSessao } from '../sessao/useSessao.js';
 import MensagemEstado from '../componentes/MensagemEstado.jsx';
 import PagarQuota from '../componentes/PagarQuota.jsx';
 import TabelaQuotas from '../componentes/TabelaQuotas.jsx';
+import Icone from '../componentes/Icone.jsx';
 import { formatarEuros } from '../utils/formatarMoeda.js';
 
 // Detalhe: GET /apartments/{id} (saldo e histórico de quotas) e pagamento (POST /fees/{id}/pay)
@@ -59,7 +60,10 @@ export default function DetalheFracao() {
         <div className="detalhe-fracao">
           {/* Saldo: lista de descrição (termo + valor), calculada pela API */}
           <section className="painel" aria-labelledby="titulo-saldo">
-            <h2 id="titulo-saldo">Saldo</h2>
+            <h2 id="titulo-saldo">
+              <Icone nome="saldo" />
+              Saldo
+            </h2>
             <dl className="saldo">
               <div className="saldo__linha">
                 <dt>Total das quotas</dt>
@@ -82,7 +86,10 @@ export default function DetalheFracao() {
           </section>
 
           <section className="painel quotas" aria-labelledby="titulo-quotas">
-            <h2 id="titulo-quotas">Quotas</h2>
+            <h2 id="titulo-quotas">
+              <Icone nome="quotas" />
+              Quotas
+            </h2>
 
             {/* Sempre presente: o leitor de ecrã anuncia o texto quando ele muda */}
             <p className="aviso" role="status" ref={mensagemAviso} tabIndex={-1}>

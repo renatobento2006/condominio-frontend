@@ -5,6 +5,7 @@ import Fachada from './Fachada.jsx';
 import MensagemEstado from './MensagemEstado.jsx';
 import { desenhoDoPredio } from '../utils/desenhoDoPredio.js';
 import { diasAte, partesDaData } from '../utils/formatarData.js';
+import Icone from './Icone.jsx';
 
 // Painel: a próxima assembleia aberta, com a fachada do prédio (janelas acesas = frações
 // que já votaram), o quórum e o que este utilizador tem de fazer.
@@ -18,7 +19,10 @@ export default function ProximaAssembleia({ assembleia, minhasFracoes, eAdmin })
 
   return (
     <section className="painel proxima" aria-labelledby="titulo-proxima">
-      <h2 id="titulo-proxima">Próxima assembleia</h2>
+      <h2 id="titulo-proxima">
+        <Icone nome="assembleias" />
+        Próxima assembleia
+      </h2>
 
       <div className="proxima__cabecalho">
         {/* A mesma "folha" de data da lista de assembleias (classes do cartão) */}

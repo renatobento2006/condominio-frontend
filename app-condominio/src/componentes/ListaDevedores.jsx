@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { formatarEuros } from '../utils/formatarMoeda.js';
+import Icone from './Icone.jsx';
 
 // Painel do administrador: as frações com quotas por pagar, da maior dívida para a menor.
 // A barra de cada linha é proporcional à maior dívida; o valor está sempre em texto ao lado.
@@ -11,7 +12,10 @@ export default function ListaDevedores({ fracoes }) {
 
   return (
     <section className="painel devedores" aria-labelledby="titulo-devedores">
-      <h2 id="titulo-devedores">Quotas por cobrar</h2>
+      <h2 id="titulo-devedores">
+        <Icone nome="quotas" />
+        Quotas por cobrar
+      </h2>
 
       {comDivida.length === 0 ? (
         <p className="detalhe__nota">Todas as frações têm as quotas em dia.</p>

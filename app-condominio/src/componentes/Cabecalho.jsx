@@ -1,6 +1,7 @@
 import { Link, NavLink, useNavigate } from 'react-router';
 import { useSessao } from '../sessao/useSessao.js';
 import Fachada from './Fachada.jsx';
+import Icone from './Icone.jsx';
 
 // Cabeçalho com a marca, a navegação e a sessão.
 // Lê o utilizador do contexto (useSessao), sem precisar de props.
@@ -28,14 +29,21 @@ export default function Cabecalho() {
               <li>
                 {/* end: sem ele, "/" ficava marcado como atual em todas as páginas */}
                 <NavLink to="/" end>
+                  <Icone nome="inicio" />
                   Início
                 </NavLink>
               </li>
               <li>
-                <NavLink to="/assembleias">Assembleias</NavLink>
+                <NavLink to="/assembleias">
+                  <Icone nome="assembleias" />
+                  Assembleias
+                </NavLink>
               </li>
               <li>
-                <NavLink to="/fracoes">{eAdmin ? 'Frações' : 'As minhas frações'}</NavLink>
+                <NavLink to="/fracoes">
+                  <Icone nome="fracoes" />
+                  {eAdmin ? 'Frações' : 'As minhas frações'}
+                </NavLink>
               </li>
             </ul>
           </nav>
@@ -48,6 +56,7 @@ export default function Cabecalho() {
               {eAdmin && <span className="etiqueta etiqueta--admin">Administração</span>}
             </p>
             <button type="button" className="botao botao--discreto" onClick={terminarSessao}>
+              <Icone nome="sair" />
               Sair
             </button>
           </div>

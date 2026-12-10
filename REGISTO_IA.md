@@ -309,6 +309,24 @@
 
 ---
 
+### 18 · Estrutura visual inspirada numa app de gestão de condomínios — 10/12/2026
+
+**Pedido:** Dei à IA o site de uma aplicação de gestão de condomínios que existe, como referência estética: não queria que ficasse igual, mas com aquele ar profissional, e sem quebrar as regras das aulas.
+
+**O que a IA fez:** Viu a página e as imagens da aplicação no browser e concluiu que o "ar profissional" vinha sobretudo da **estrutura**, e não da cor. Propôs três caminhos. Escolhi o A: a estrutura da referência com a nossa identidade (azulejo e latão), sem copiar a marca, o logótipo nem os textos. O desenho e o plano estão em `docs/superpowers/`.
+- **Menu lateral a partir de 64em** (S05): numa grelha com duas colunas (`15rem minmax(0, 1fr)`) e `grid-template-areas` (S04), com o menu a ocupar a lateral toda (`position: sticky`). O item atual tem três sinais (fundo, traço à esquerda e cor), não só a cor. A sessão vai para o fundo com `margin-top: auto`. Só existe com sessão iniciada (`.app--com-menu`); a página Entrar continua com o cabeçalho em cima.
+- **Ícones próprios** (`Icone.jsx`): SVG de linha desenhados de raiz, sem bibliotecas, decorativos (`aria-hidden`) e com a cor do texto (`currentColor`). Estão no menu lateral e nos títulos dos painéis.
+- **Cores semânticas:** `--cor-sucesso` (verde) para "Paga" e "Quotas em dia", e vermelho para "Por pagar". O latão fica para "pede atenção" (pago em parte, em dívida). O texto diz sempre o estado.
+- **Sombra suave** (`--sombra`) nos painéis, nas listas e nos indicadores, e rótulos dos indicadores em maiúsculas.
+
+**Erros encontrados ao testar, e corrigidos:**
+1. **Deslizamento horizontal no telemóvel (causado por esta mudança):** o ícone novo no botão "Sair" alargou a zona da sessão e a página passou a ter 401 px num ecrã de 375 px. Agora os ícones do cabeçalho de cima ficam escondidos e só aparecem na lateral.
+2. **Deslizamento na página da fração (já vinha da interação 15):** o texto escondido (`.sr-only`, que tem `position: absolute`) no cabeçalho da tabela de quotas "escapava" do contentor que desliza, e a página ficava com 605 px no telemóvel. Resolveu-se com `position: relative` no `.tabela`, para o texto ficar preso lá dentro. Na interação 15 só tinha medido a lista de frações, por isso não o apanhei.
+
+**Como verifiquei:** no browser, com o administrador. A 1280 px aparece a lateral; em `/assembleias/1` o item "Assembleias" continua marcado. A 900 px o cabeçalho fica numa linha (65 px). Medi as 7 páginas a 375 px e nenhuma desliza na horizontal. Contraste medido no browser, nos dois modos: item atual 10,4:1 e 8,9:1; "Paga" 5,7:1 e 8,1:1; "Por pagar" 5,6:1 e 7,7:1. Prettier, lint e build sem erros.
+
+---
+
 ## Reflexão
 
 

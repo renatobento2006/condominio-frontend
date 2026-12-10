@@ -8,6 +8,7 @@ import Indicador from '../componentes/Indicador.jsx';
 import ListaDevedores from '../componentes/ListaDevedores.jsx';
 import MensagemEstado from '../componentes/MensagemEstado.jsx';
 import ProximaAssembleia from '../componentes/ProximaAssembleia.jsx';
+import Icone from '../componentes/Icone.jsx';
 import { formatarEuros } from '../utils/formatarMoeda.js';
 import { formatarData } from '../utils/formatarData.js';
 
@@ -83,7 +84,10 @@ export default function Painel() {
               <ProximaAssembleia assembleia={proxima} minhasFracoes={fracoes} eAdmin={eAdmin} />
             ) : (
               <section className="painel" aria-labelledby="titulo-proxima">
-                <h2 id="titulo-proxima">Próxima assembleia</h2>
+                <h2 id="titulo-proxima">
+                  <Icone nome="assembleias" />
+                  Próxima assembleia
+                </h2>
                 <p className="detalhe__nota">Não há assembleias marcadas de momento.</p>
               </section>
             )}
@@ -93,6 +97,7 @@ export default function Painel() {
             ) : (
               <section className="painel" aria-labelledby="titulo-minhas">
                 <h2 id="titulo-minhas">
+                  <Icone nome="fracoes" />
                   {fracoes.length === 1 ? 'A sua fração' : 'As suas frações'}
                 </h2>
                 {fracoes.length === 0 ? (

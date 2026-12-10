@@ -9,6 +9,7 @@ import EtiquetaEstado from '../componentes/EtiquetaEstado.jsx';
 import FormularioVoto from '../componentes/FormularioVoto.jsx';
 import MensagemEstado from '../componentes/MensagemEstado.jsx';
 import ResultadosVotacao from '../componentes/ResultadosVotacao.jsx';
+import Icone from '../componentes/Icone.jsx';
 import { formatarData } from '../utils/formatarData.js';
 
 // Detalhe: GET /assemblies/{id}, com os resultados (GET .../results), o voto (POST .../votes)
@@ -89,12 +90,18 @@ export default function DetalheAssembleia() {
       {assembleia && (
         <div className="detalhe">
           <section className="painel detalhe__ordem" aria-labelledby="titulo-ordem">
-            <h2 id="titulo-ordem">Ordem de trabalhos</h2>
+            <h2 id="titulo-ordem">
+              <Icone nome="ordem" />
+              Ordem de trabalhos
+            </h2>
             <p className="ordem-trabalhos">{assembleia.description}</p>
           </section>
 
           <aside className="painel detalhe__votacao" aria-labelledby="titulo-votacao">
-            <h2 id="titulo-votacao">Votação</h2>
+            <h2 id="titulo-votacao">
+              <Icone nome="votacao" />
+              Votação
+            </h2>
 
             {resultados && <ResultadosVotacao resultados={resultados} />}
             {votacao.aCarregar && !resultados && (

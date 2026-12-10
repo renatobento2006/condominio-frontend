@@ -26,7 +26,7 @@ export default function CartaoFracao({ fracao, mostrarProprietario }) {
       {divida > 0 ? (
         <span className="etiqueta etiqueta--pendente">Em dívida: {formatarEuros(divida)}</span>
       ) : (
-        <span className="etiqueta">Quotas em dia</span>
+        <span className="etiqueta etiqueta--paga">Quotas em dia</span>
       )}
     </article>
   );

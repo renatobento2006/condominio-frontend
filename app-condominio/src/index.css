@@ -30,6 +30,11 @@
   --cor-janela-acesa: #e0a93b;
   --cor-erro: #b3261e;
   --cor-erro-fundo: #fbeae8;
+  --cor-sucesso: #1f6b3f; /* pago / em dia: 5.7:1 sobre o fundo verde */
+  --cor-sucesso-fundo: #e5f3ea;
+
+  /* Sombra suave nas superfícies (painéis, cartões): separa-as do fundo sem bordas pesadas */
+  --sombra: 0 1px 2px rgb(15 23 32 / 0.06), 0 4px 12px rgb(15 23 32 / 0.06);
 
   --letra: 'Atkinson Hyperlegible Next Variable', system-ui, 'Segoe UI', sans-serif;
 
@@ -112,6 +117,24 @@ a:hover {
    porque aí o :focus-visible está ativo e a regra acima continua a aplicar-se. */
 [tabindex='-1']:focus:not(:focus-visible) {
   outline: none;
+}
+
+/* Título de painel com ícone à esquerda (Flexbox por dentro, S04). O ícone é decorativo:
+   aria-hidden não muda o nome acessível do título */
+.painel h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.painel h2 > .icone {
+  color: var(--cor-azulejo);
+}
+
+/* Ícones (componente Icone): em em, para crescerem com a letra do texto ao lado */
+.icone {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
 }
 
 /* Esconder só visualmente, mantendo para leitores de ecrã (S03) */
@@ -211,6 +234,12 @@ a:hover {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+/* No cabeçalho de cima os ícones (menu e Sair) ficam escondidos: no telemóvel, com eles,
+   o menu e a sessão já não cabiam em 375px e a página deslizava para o lado.
+   Aparecem no menu lateral (64em, mais abaixo), onde há espaço. */
+.topo .icone {
+  display: none;
 }
 .topo__menu a {
   display: block;
@@ -362,6 +391,17 @@ a.botao {
   background: var(--cor-latao-fundo);
   border-color: color-mix(in srgb, var(--cor-latao) 35%, transparent);
 }
+/* Estados das quotas: verde = paga / em dia, vermelho = em falta. O texto diz sempre qual é */
+.etiqueta--paga {
+  color: var(--cor-sucesso);
+  background: var(--cor-sucesso-fundo);
+  border-color: color-mix(in srgb, var(--cor-sucesso) 35%, transparent);
+}
+.etiqueta--em-falta {
+  color: var(--cor-erro);
+  background: var(--cor-erro-fundo);
+  border-color: color-mix(in srgb, var(--cor-erro) 35%, transparent);
+}
 .etiqueta--admin {
   color: var(--cor-azulejo);
   background: var(--cor-azulejo-claro);
@@ -374,6 +414,7 @@ a.botao {
   border: 1px solid var(--cor-linha);
   border-radius: var(--raio-painel);
   padding: var(--espaco-3);
+  box-shadow: var(--sombra);
 }
 
 /* Estados: a carregar, vazio, erro, aviso */
@@ -468,6 +509,7 @@ a.botao {
   background: var(--cor-papel);
   border: 1px solid var(--cor-linha);
   border-radius: var(--raio-painel);
+  box-shadow: var(--sombra);
 }
 .lista-cartoes > li + li {
   border-top: 1px solid var(--cor-linha);
@@ -627,6 +669,9 @@ a.botao {
 /* Tabela de quotas: desliza na horizontal em ecrãs estreitos, sem alargar a página */
 .tabela {
   overflow-x: auto;
+  /* relative: o texto .sr-only do cabeçalho (position: absolute) fica preso aqui dentro.
+     Sem isto ele "escapava" do contentor que desliza e a página toda deslizava no telemóvel */
+  position: relative;
 }
 .tabela table {
   width: 100%;
@@ -675,6 +720,7 @@ a.botao {
   border: 1px solid var(--cor-linha);
   border-left: 4px solid var(--cor-linha);
   border-radius: var(--raio-painel);
+  box-shadow: var(--sombra);
 }
 .indicador--alerta {
   border-left-color: var(--cor-latao);
@@ -684,7 +730,9 @@ a.botao {
 }
 .indicador__rotulo {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
+  text-transform: uppercase; /* rótulo de painel: pequeno e em maiúsculas, o número é que se destaca */
+  letter-spacing: 0.06em;
   font-weight: 700;
   color: var(--cor-pedra);
 }
@@ -1195,6 +1243,89 @@ a.botao {
   }
 }
 
+/* 64em (1024px): a esta largura sobra espaço para uma coluna de 15rem ao lado do conteúdo,
+   que mesmo assim mantém os 64rem do .contentor quase inteiros. O menu passa do topo
+   para a lateral, como nas aplicações de gestão: fica sempre à vista e com espaço para
+   os ícones. Só com sessão (.app--com-menu); na página Entrar o cabeçalho fica em cima. */
+@media (min-width: 64em) {
+  .app--com-menu {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    grid-template-areas:
+      'lateral conteudo'
+      'lateral rodape';
+  }
+  .app--com-menu .topo {
+    grid-area: lateral;
+    position: sticky; /* a lateral fica parada enquanto o conteúdo desliza */
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    border-bottom: 0;
+    border-right: 1px solid var(--cor-linha);
+  }
+  .app--com-menu .conteudo {
+    grid-area: conteudo;
+    padding-inline: var(--espaco-4);
+  }
+  .app--com-menu .rodape {
+    grid-area: rodape;
+  }
+
+  /* Interior da lateral: marca, menu e, no fundo, a sessão (Flexbox em coluna, S04) */
+  .app--com-menu .topo__interior {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    height: 100%;
+    padding: var(--espaco-3) var(--espaco-2);
+  }
+  .app--com-menu .topo__menu {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .app--com-menu .topo .icone {
+    display: block;
+  }
+  .app--com-menu .topo__menu a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    border-bottom: 0;
+    border-left: 3px solid transparent;
+    border-radius: var(--raio-controlo);
+    transition:
+      color var(--transicao),
+      background-color var(--transicao);
+  }
+  .app--com-menu .topo__menu a:hover {
+    background: var(--cor-cal);
+  }
+  /* Página atual: fundo, traço à esquerda e cor (três sinais, não só a cor) */
+  .app--com-menu .topo__menu a[aria-current='page'] {
+    color: var(--cor-azulejo-escuro);
+    background: var(--cor-azulejo-claro);
+    border-left-color: var(--cor-azulejo);
+  }
+  /* A sessão vai para o fundo da lateral: a margem auto absorve o espaço livre (S04) */
+  .app--com-menu .topo__sessao {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--espaco-1);
+    margin-top: auto;
+    padding-top: var(--espaco-2);
+    border-top: 1px solid var(--cor-linha);
+  }
+  .app--com-menu .topo__utilizador {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    overflow-wrap: anywhere; /* um nome muito comprido quebra em vez de alargar a lateral */
+  }
+}
+
 /* ---------- 6. Preferências do utilizador (S05) ---------- */
 
 /* Modo escuro: só se redefinem as variáveis; o resto da folha não muda */
@@ -1214,6 +1345,9 @@ a.botao {
     --cor-janela-acesa: #ebc27a;
     --cor-erro: #f2a39c;
     --cor-erro-fundo: #3a1d1b;
+    --cor-sucesso: #86d4a3; /* 8.1:1 sobre o fundo verde escuro */
+    --cor-sucesso-fundo: #173022;
+    --sombra: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 12px rgb(0 0 0 / 0.25);
 
     /* No escuro a fachada usa tons próprios, para não ficar clara demais.
        Como só mudam variáveis, as regras .fachada__* não se repetem aqui e a

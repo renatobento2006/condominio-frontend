@@ -2,10 +2,10 @@ import { formatarEuros, nomeDoMes } from '../utils/formatarMoeda.js';
 
 // Estado de uma quota em texto (a API só diz 'paid' ou 'pending')
 function estadoDaQuota(quota) {
-  if (quota.status === 'paid') return { texto: 'Paga', classe: '' };
+  if (quota.status === 'paid') return { texto: 'Paga', classe: 'etiqueta--paga' };
   if (Number(quota.amount_paid) > 0)
     return { texto: 'Paga em parte', classe: 'etiqueta--pendente' };
-  return { texto: 'Por pagar', classe: 'etiqueta--pendente' };
+  return { texto: 'Por pagar', classe: 'etiqueta--em-falta' };
 }
 
 // Histórico de quotas de uma fração, numa <table> (são dados tabulares: S02).
