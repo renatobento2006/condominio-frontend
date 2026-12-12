@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { textoDoErro } from '../api.js';
 import { useDados } from '../hooks/useDados.js';
 import { useTitulo } from '../hooks/useTitulo.js';
@@ -13,6 +13,7 @@ import { formatarEuros } from '../utils/formatarMoeda.js';
 // e só as suas ao proprietário. O React não filtra por utilizador (quem decide é a API).
 export default function Fracoes() {
   const { eAdmin } = useSessao();
+  const local = useLocation(); // state.aviso: mensagem trazida da página "Lançar quotas"
   const titulo = useTitulo(eAdmin ? 'Frações' : 'As minhas frações');
   const { dados, erro, aCarregar, recarregar } = useDados('/apartments');
   const [soEmDivida, setSoEmDivida] = useState(false); // filtro do administrador
@@ -33,11 +34,21 @@ export default function Fracoes() {
         {fracoes.length > 0 && (
           <p className="pagina__resumo">{resumo(eAdmin, fracoes, emDivida, totalEmDivida)}</p>
         )}
-        {/* Só o administrador regista proprietários (a API devolve 403 aos outros) */}
+        {/* Só o administrador (a API devolve 403 aos outros) */}
         {eAdmin && (
-          <Link to="/fracoes/novo-proprietario" className="botao botao--principal pagina__acao">
-            Novo proprietário
-          </Link>
+          <div className="pagina__acoes">
+            <Link to="/fracoes/lancar-quotas" className="botao botao--principal">
+              Lançar quotas
+            </Link>
+            <Link to="/fracoes/novo-proprietario" className="botao">
+              Novo proprietário
+            </Link>
+          </div>
+        )}
+        {local.state?.aviso && (
+          <p className="aviso" role="status">
+            {local.state.aviso}
+          </p>
         )}
       </header>
 

@@ -10,6 +10,11 @@ export function formatarData(valor) {
   return lerData(valor).toLocaleString('pt-PT', { dateStyle: 'long', timeStyle: 'short' });
 }
 
+// Só o dia: "12 de dezembro de 2026"
+export function formatarDia(valor) {
+  return lerData(valor).toLocaleDateString('pt-PT', { dateStyle: 'long' });
+}
+
 // Partes soltas para a "folha" de data da lista: { dia: '18', mes: 'dez', ano: '2026', hora: '19:00' }
 export function partesDaData(valor) {
   const data = lerData(valor);

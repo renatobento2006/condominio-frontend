@@ -15,21 +15,24 @@ import { formatarData } from '../utils/formatarData.js';
 const porData = (a, b) => a.date.localeCompare(b.date);
 
 // Página inicial (rota "/"): o resumo do que importa a quem entra.
-// Junta dois pedidos que as outras páginas já usam: GET /assemblies e GET /apartments.
-// O proprietário recebe só as suas frações e o administrador o prédio todo (decide a API).
+// Junta três pedidos que as outras páginas já usam: /assemblies, /apartments e /incidents.
+// O proprietário recebe só o que é das suas frações e o administrador o prédio todo (decide a API).
 export default function Painel() {
   const { utilizador, eAdmin } = useSessao();
   const titulo = useTitulo('Início');
   const assembleias = useDados('/assemblies');
   const apartamentos = useDados('/apartments');
+  const ocorrencias = useDados('/incidents');
 
   const fracoes = apartamentos.dados?.data ?? [];
   const abertas = (assembleias.dados?.data ?? []).filter((a) => a.status === 'open').sort(porData);
   const proxima = abertas[0];
   const primeiroNome = utilizador.name.split(' ')[0];
 
-  const aCarregar = assembleias.aCarregar || apartamentos.aCarregar;
-  const temDados = assembleias.dados && apartamentos.dados;
+  const porResolver = (ocorrencias.dados?.data ?? []).filter((o) => o.status !== 'resolved');
+
+  const aCarregar = assembleias.aCarregar || apartamentos.aCarregar || ocorrencias.aCarregar;
+  const temDados = assembleias.dados && apartamentos.dados && ocorrencias.dados;
 
   return (
     <section className="pagina" aria-labelledby="titulo-painel" aria-busy={aCarregar}>
@@ -51,7 +54,7 @@ export default function Painel() {
 
       {aCarregar && !temDados && <MensagemEstado tipo="a-carregar" texto="A carregar o resumo…" />}
 
-      {[assembleias, apartamentos].map(
+      {[assembleias, apartamentos, ocorrencias].map(
         (pedido, i) =>
           pedido.erro && (
             <MensagemEstado
@@ -76,6 +79,7 @@ export default function Painel() {
               ) : (
                 <IndicadoresProprietario fracoes={fracoes} abertas={abertas} />
               )}
+              <IndicadorOcorrencias porResolver={porResolver} />
             </div>
           </section>
 
@@ -180,6 +184,23 @@ function IndicadoresAdmin({ fracoes, abertas }) {
       />
       <IndicadorAssembleias abertas={abertas} />
     </>
+  );
+}
+
+// Comum aos dois papéis
+function IndicadorOcorrencias({ porResolver }) {
+  const emResolucao = porResolver.filter((o) => o.status === 'in_progress').length;
+  return (
+    <Indicador
+      rotulo="Ocorrências por resolver"
+      valor={porResolver.length}
+      detalhe={
+        porResolver.length === 0
+          ? 'Não há avarias por tratar.'
+          : emResolucao + ' em resolução e ' + (porResolver.length - emResolucao) + ' por começar.'
+      }
+      ligacao={{ para: '/ocorrencias', texto: 'Ver as ocorrências' }}
+    />
   );
 }
 

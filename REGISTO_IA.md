@@ -363,6 +363,25 @@
 
 ---
 
+### 21 · Lançar quotas e ocorrências (API e React) — 12/12/2026
+
+**Pedido:** Aceitei a sugestão de lançar as quotas do mês. Disse também que o projeto me parecia um bocado simples, e que a IA podia acrescentar e mudar coisas na API para ficar mais completo.
+
+**O que a IA fez:** Viu que a API sabia criar ocorrências, mas não as listava nem deixava mudar o estado, e que na app nem apareciam. Completou esse ciclo nos dois lados.
+- **Lançar quotas (administrador):** página `LancarQuotas.jsx`, com `POST /fees`. Propõe o mês seguinte e mostra a conta antes de enviar (8 frações × 47,50 € = 380,00 €), porque as quotas não se podem apagar na app. Repetir um mês não duplica nada, e a página diz isso.
+- **Ocorrências na API:** `GET /incidents` (o administrador vê todas; o proprietário, só as das suas frações) e `PATCH /incidents/{id}` para mudar o estado, só para o administrador.
+- **Ocorrências na app:** lista separada em "Por resolver" e "Resolvidas", formulário "Nova ocorrência" e, para o administrador, um botão com o passo seguinte: aberta, em resolução, resolvida, e reabrir. Há também um indicador na página inicial.
+- **Menu:** passou a ter quatro entradas. "As minhas frações" ficou "Frações", para o menu caber numa linha no telemóvel.
+
+**Erros encontrados, e corrigidos:**
+1. **Estado vazio na resposta:** ao criar uma ocorrência, a API respondia com `status: null`, porque o valor por omissão da base de dados não aparece no modelo acabado de criar. Um teste novo apanhou-o.
+2. **Ano sem limite:** a API aceitava lançar quotas para o ano 2206. Agora só aceita até ao ano seguinte.
+3. **Menu em duas linhas:** com a quarta entrada, o menu partia-se a 375 e a 832 px. O espaço entre entradas e a posição da etiqueta "Administração" foram ajustados.
+
+**Como verifiquei:** os testes da API foram escritos antes do código e vistos a falhar; agora passam os 50 (9 novos). Lint e build sem erros. No Chrome, com uma cópia da base de dados e os dois papéis: valores vazios e errados, mês repetido, lançamento com sucesso, os três estados de uma ocorrência, o registo feito pelo proprietário e `<b>` no título (aparece como texto). O proprietário não vê os botões do administrador nem abre a página de lançar quotas. As páginas novas não deslizam para o lado a 320, 375 e 832 px.
+
+---
+
 ## Reflexão
 
 

@@ -42,7 +42,13 @@ export default function Cabecalho() {
               <li>
                 <NavLink to="/fracoes">
                   <Icone nome="fracoes" />
-                  {eAdmin ? 'Frações' : 'As minhas frações'}
+                  Frações
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/ocorrencias">
+                  <Icone nome="ocorrencias" />
+                  Ocorrências
                 </NavLink>
               </li>
             </ul>

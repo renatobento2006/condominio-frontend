@@ -16,6 +16,9 @@ import NovaAssembleia from './paginas/NovaAssembleia.jsx';
 import Fracoes from './paginas/Fracoes.jsx';
 import DetalheFracao from './paginas/DetalheFracao.jsx';
 import NovoProprietario from './paginas/NovoProprietario.jsx';
+import LancarQuotas from './paginas/LancarQuotas.jsx';
+import Ocorrencias from './paginas/Ocorrencias.jsx';
+import NovaOcorrencia from './paginas/NovaOcorrencia.jsx';
 import NaoEncontrado from './paginas/NaoEncontrado.jsx';
 
 // Tabela de rotas da SPA: as filhas aparecem dentro do <Outlet /> do Layout
@@ -77,10 +80,34 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: 'fracoes/lancar-quotas',
+        element: (
+          <RotaProtegida soAdmin>
+            <LancarQuotas />
+          </RotaProtegida>
+        ),
+      },
+      {
         path: 'fracoes/:id',
         element: (
           <RotaProtegida>
             <DetalheFracao />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'ocorrencias',
+        element: (
+          <RotaProtegida>
+            <Ocorrencias />
+          </RotaProtegida>
+        ),
+      },
+      {
+        path: 'ocorrencias/nova',
+        element: (
+          <RotaProtegida>
+            <NovaOcorrencia />
           </RotaProtegida>
         ),
       },

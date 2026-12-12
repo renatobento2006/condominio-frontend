@@ -230,8 +230,8 @@ a:hover {
 
 .topo__menu {
   display: flex;
-  flex-wrap: wrap; /* em 320px, "As minhas frações" passa para a linha de baixo */
-  gap: 0 var(--espaco-2);
+  flex-wrap: wrap; /* em 320px, "Ocorrências" passa para a linha de baixo */
+  gap: 0 0.75rem; /* com este espaço, as quatro entradas cabem numa linha em 375px */
   list-style: none;
   margin: 0;
   padding: 0;
@@ -394,8 +394,9 @@ a.botao {
   background: var(--cor-latao-fundo);
   border-color: color-mix(in srgb, var(--cor-latao) 35%, transparent);
 }
-/* Estados das quotas: verde = paga / em dia, vermelho = em falta. O texto diz sempre qual é */
-.etiqueta--paga {
+/* Estados das quotas e das ocorrências: verde = paga / em dia / resolvida, vermelho = em falta. O texto diz sempre qual é */
+.etiqueta--paga,
+.etiqueta--resolved {
   color: var(--cor-sucesso);
   background: var(--cor-sucesso-fundo);
   border-color: color-mix(in srgb, var(--cor-sucesso) 35%, transparent);
@@ -405,7 +406,8 @@ a.botao {
   background: var(--cor-erro-fundo);
   border-color: color-mix(in srgb, var(--cor-erro) 35%, transparent);
 }
-.etiqueta--admin {
+.etiqueta--admin,
+.etiqueta--in_progress {
   color: var(--cor-azulejo);
   background: var(--cor-azulejo-claro);
   border-color: transparent;
@@ -533,7 +535,7 @@ a.botao {
   padding: var(--espaco-2);
   transition: background-color var(--transicao);
 }
-.cartao:hover {
+.cartao:has(.cartao__titulo a):hover {
   background: color-mix(in srgb, var(--cor-azulejo-claro) 45%, transparent);
 }
 
@@ -577,6 +579,12 @@ a.botao {
 .cartao__titulo a:hover {
   color: var(--cor-azulejo);
   text-decoration: underline;
+}
+/* Ocorrência: o texto que a pessoa escreveu, com as quebras de linha que lá pôs */
+.cartao__descricao {
+  margin: var(--espaco-1) 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 /* O link estende-se ao cartão inteiro: a área de clique é grande e continua a haver um só Tab */
 .cartao__titulo a::after {
@@ -625,6 +633,11 @@ a.botao {
   .cartao--fracao {
     grid-template-columns: 5.5rem 1fr auto;
   }
+}
+
+/* Cartão de ocorrência: é mais alto, por isso a placa e a etiqueta alinham com o título */
+.cartao--ocorrencia > :is(.cartao__placa, .etiqueta) {
+  align-self: start;
 }
 
 /* Filtro (caixa de seleção) da lista de frações */
@@ -925,6 +938,13 @@ a.botao {
 .pagina__acao {
   margin-top: var(--espaco-1);
 }
+/* Vários botões no cabeçalho da página: passam para a linha de baixo se não couberem */
+.pagina__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-1);
+  margin-top: var(--espaco-1);
+}
 .pagina__resumo {
   margin: 0;
   color: var(--cor-pedra);
@@ -1189,16 +1209,11 @@ a.botao {
 /* 52em (832px): a esta largura o formulário já tem a largura de leitura de que precisa
    (cerca de 26rem) e sobra espaço para a fachada ao lado, em vez de por cima */
 @media (min-width: 52em) {
-  /* Cabeçalho numa só linha: a esta largura cabem a marca, o menu ("As minhas frações")
-     e a sessão do administrador (nome, etiqueta e Sair) sem se apertarem */
+  /* Cabeçalho numa só linha: a esta largura cabem a marca, as quatro entradas do menu
+     e a sessão (a etiqueta "Administração" continua por baixo do nome, para caber tudo) */
   .topo__interior {
     grid-template-columns: auto 1fr auto;
     grid-template-areas: 'marca nav sessao';
-  }
-  .topo__utilizador {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--espaco-1);
   }
 
   .entrar {

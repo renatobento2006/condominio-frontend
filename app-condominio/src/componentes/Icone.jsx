@@ -38,6 +38,8 @@ const CAMINHOS = {
   votacao: ['M4 12h16v8H4z', 'M8 12V5h8v7', 'M10 8h4'],
   // lista com pontos (ordem de trabalhos)
   ordem: ['M9 6h11', 'M9 12h11', 'M9 18h11', 'M4 6h.01', 'M4 12h.01', 'M4 18h.01'],
+  // triângulo de aviso com o ponto de exclamação
+  ocorrencias: ['M12 4l9 16H3z', 'M12 10v4', 'M12 17h.01'],
   // porta aberta com uma seta a sair
   sair: ['M10 4H5v16h5', 'M14 8l4 4-4 4', 'M18 12H9'],
 };
