@@ -327,6 +327,25 @@
 
 ---
 
+### 19 · Landing page completa — 12/12/2026
+
+**Pedido:** Disse à IA que a página inicial da referência (interação 18) me chamava a atenção, e depois pedi para avançar para o passo seguinte, a landing page.
+
+**O que a IA fez:** Leu os apontamentos das sessões 2, 5 e 6 e completou a pasta `landing-page/`, que só tinha a estrutura HTML da interação 1. Continua sem frameworks.
+- **HTML e CSS (R1):** mobile-first, com breakpoints a 40em, 52em e 68em justificados em comentário, `clamp()` nos títulos, Grid com áreas no cabeçalho, modo escuro só com variáveis e as cores e nomes da app React. A letra está guardada no projeto.
+- **Prédio interativo (R3):** no topo da página, cada janela é um `<button>` com `aria-pressed`. Ao clicar, o estore sobe, a luz acende e o `main.js` conta os votos e diz se há quórum (metade mais uma). Usa delegação de eventos com `closest()` (S06).
+- **Formulário (R3):** validação com mensagens em português junto a cada campo, `aria-invalid` e foco no primeiro erro. O `noValidate` é posto pelo JavaScript, para a validação do browser continuar a funcionar sem ele. Só usa `textContent`. O formulário não envia nada, e a página di-lo.
+- **Vídeo (R2):** 48 segundos, com capturas da app com os dados de exemplo (o Pedro vota, chega-se ao quórum e paga uma quota), em WebM e MP4, com legendas WebVTT, poster e transcrição num `<details>`. Foi montado pela IA com o Chrome. **A narração é voz sintética** (Microsoft Helia, do Windows), e não a minha.
+
+**Erros encontrados, e corrigidos:**
+1. **Sítio errado:** a IA tinha proposto fazer a landing dentro do React, na rota `/`. Ao reler o projeto, viu que tinha de ser a pasta `landing-page/`, sem frameworks, porque é ela que responde ao R1 e ao R3.
+2. **Promessa falsa no texto:** o título dizia que o que o prédio paga ficava "à vista de todos". Na app, cada proprietário só vê as suas quotas (interação 15). O título e a última frase do vídeo foram corrigidos.
+3. **Vídeo sem índice:** os ficheiros gravados pelo Chrome não deixavam avançar para o meio. Foram convertidos e o salto para os 30 segundos foi testado nos dois formatos.
+
+**Como verifiquei:** testes automáticos no Chrome a 320, 375, 640, 768, 832, 1024, 1088, 1280 e 1440 px: nenhuma largura desliza na horizontal. O contraste mais baixo é 5,5:1, nos modos claro e escuro. Com o teclado, o Tab segue a ordem visual e o Espaço acende as janelas. No formulário testei campos vazios, email errado, só espaços e `<b>Ana</b>` no nome (aparece como texto). Falta correr o validador do W3C e o Lighthouse.
+
+---
+
 ## Reflexão
 
 

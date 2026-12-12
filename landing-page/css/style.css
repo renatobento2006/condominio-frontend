@@ -1,138 +1,623 @@
-/* =========================================================
-   CondoGest · Landing page
-   Abordagem MOBILE-FIRST: os estilos "normais" são para o
-   telemóvel; os @media (min-width) acrescentam regras para
-   ecrãs maiores. Sem frameworks: só CSS próprio.
-   ========================================================= */
+/* =====================================================================
+   CondoGest: landing page
+   - CSS próprio e mobile-first (S05): fora das media queries estão os
+     estilos do telemóvel; as media queries só acrescentam (min-width).
+   - Grid para a estrutura e Flexbox para o interior (S04).
+   - Só classes nos seletores de componentes (S03).
+   - As cores e os nomes são os mesmos da app React (app-condominio).
+   Organização: 1. variáveis  2. base  3. cabeçalho  4. botões  5. hero
+   6. prédio  7. secções  8. contacto  9. rodapé  10. ecrãs maiores
+   11. preferências do utilizador
+   ===================================================================== */
 
-/* ---------- 1. Variáveis (custom properties) ---------- */
+/* Letra guardada no projeto: não se fazem pedidos ao Google Fonts */
+@font-face {
+  font-family: 'Atkinson';
+  src: url('../assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800; /* letra variável: um só ficheiro para todos os pesos */
+  font-display: swap; /* mostra já o texto com a letra do sistema */
+}
+
+/* ---------- 1. Variáveis (S03) ---------- */
 :root {
-  --cor-primaria: #1d4ed8;
-  --cor-primaria-escura: #1e3a8a;
-  --cor-texto: #1f2937;
-  --cor-texto-suave: #4b5563;   /* contraste >= 4.5:1 sobre branco (Lighthouse) */
-  --cor-fundo: #ffffff;
-  --cor-fundo-alt: #f3f4f6;
-  --cor-erro: #b91c1c;
-  --cor-sucesso: #15803d;
+  color-scheme: light dark;
 
-  --fonte-base: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --cor-tinta: #17212b; /* texto */
+  --cor-pedra: #566170; /* texto secundário e borda dos campos */
+  --cor-cal: #edf0f3; /* cartões e secção do contacto */
+  --cor-papel: #ffffff; /* fundo da página */
+  --cor-azulejo: #1a4c8b;
+  --cor-azulejo-escuro: #103463;
+  --cor-sobre-azulejo: #ffffff;
+  --cor-latao: #6e4c0e;
+  --cor-latao-fundo: #f7ebcf;
+  --cor-erro: #b3261e;
+  --cor-sucesso: #1f6b3f;
+
+  /* O prédio à noite (cabeçalho, hero, vídeo e rodapé): igual nos dois modos */
+  --cor-noite: #0a1b33;
+  --cor-noite-media: #123a6d;
+  --cor-noite-texto: #ffffff;
+  --cor-noite-suave: #cfdcee;
+  --cor-luz: #f5c451; /* janelas acesas e palavras em destaque */
+  --cor-parede: #2a5fa3;
+  --cor-parede-escura: #0f2c54;
+  --cor-placa: #f7ebcf;
+  --cor-placa-texto: #4a3208;
+
+  --letra: 'Atkinson', system-ui, 'Segoe UI', sans-serif;
+  --raio-painel: 0.75rem;
+  --raio-controlo: 0.5rem;
+  --raio-placa: 0.25rem;
 
   --espaco-1: 0.5rem;
   --espaco-2: 1rem;
   --espaco-3: 1.5rem;
   --espaco-4: 2.5rem;
+  --espaco-seccao: clamp(3.5rem, 2rem + 6vw, 6.5rem);
 
-  --raio: 0.5rem;
-  --largura-max: 72rem;
+  --transicao: 150ms ease-out;
 }
 
-/* ---------- 2. Reset mínimo ---------- */
+/* ---------- 2. Base ---------- */
 *,
 *::before,
 *::after {
-  box-sizing: border-box;   /* padding e border contam dentro da largura */
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth; /* desligado em prefers-reduced-motion, no fim */
 }
 
 body {
   margin: 0;
-  font-family: var(--fonte-base);
-  line-height: 1.6;
-  color: var(--cor-texto);
-  background: var(--cor-fundo);
+  font-family: var(--letra);
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--cor-tinta);
+  background: var(--cor-papel);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* Tipografia fluida (S05): cresce com o ecrã, entre um mínimo e um máximo */
+h1 {
+  font-size: clamp(2.75rem, 1.5rem + 5.5vw, 5.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+h2 {
+  max-width: 24ch;
+  margin-bottom: var(--espaco-4);
+  font-size: clamp(1.875rem, 1.3rem + 2.5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+h3 {
+  font-size: 1.375rem;
+}
+
+p {
+  margin: 0;
 }
 
 img,
 video {
-  max-width: 100%;          /* media nunca rebenta o layout no telemóvel */
-  height: auto;
   display: block;
+  max-width: 100%;
+  height: auto;
 }
 
-/* ---------- 3. Utilitários ---------- */
-.container {
+/* Foco bem visível para quem navega por teclado (R6) */
+:focus-visible {
+  outline: 3px solid var(--cor-azulejo);
+  outline-offset: 3px;
+}
+/* Nos fundos escuros o azul não se via: aí o contorno é da cor da luz */
+.topo :focus-visible,
+.hero :focus-visible,
+.seccao--escura :focus-visible,
+.rodape :focus-visible {
+  outline-color: var(--cor-luz);
+}
+
+.contentor {
   width: 100%;
-  max-width: var(--largura-max);
+  max-width: 72rem;
   margin-inline: auto;
-  padding-inline: var(--espaco-2);
+  padding-inline: clamp(1rem, 4vw, 2rem);
 }
 
-.skip-link {
+/* "Saltar para o conteúdo": fora do ecrã até receber o foco */
+.saltar {
   position: absolute;
+  top: -5rem;
   left: var(--espaco-2);
-  top: -3rem;               /* escondido fora do ecrã... */
+  z-index: 1;
+  padding: var(--espaco-1) var(--espaco-2);
+  font-weight: 700;
+  color: var(--cor-noite);
+  background: var(--cor-luz);
+  border-radius: var(--raio-controlo);
 }
-.skip-link:focus {
-  top: var(--espaco-2);     /* ...e aparece quando recebe foco pelo teclado */
-}
-
-/* Foco bem visível em tudo o que é interativo (R6) */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid var(--cor-primaria);
-  outline-offset: 2px;
+.saltar:focus {
+  top: var(--espaco-1);
 }
 
-/* ---------- 4. Cabeçalho (Flexbox) ---------- */
-.header-inner {
-  display: flex;
-  flex-direction: column;   /* mobile: logo por cima do menu */
+/* ---------- 3. Cabeçalho ---------- */
+.topo {
+  color: var(--cor-noite-texto);
+  background: var(--cor-noite);
+}
+/* Telemóvel: marca e "Entrar" em cima, menu em baixo (Grid com áreas, S04) */
+.topo__interior {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'marca entrar'
+    'menu  menu';
   align-items: center;
-  gap: var(--espaco-1);
-  padding-block: var(--espaco-2);
+  gap: var(--espaco-1) var(--espaco-3);
+  padding-block: 0.75rem;
 }
-
-.nav-list {
+.marca {
+  grid-area: marca;
+  justify-self: start;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--espaco-2);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-/* ---------- 5. Botões ---------- */
-.btn {
-  display: inline-block;
-  padding: 0.75rem 1.25rem;
-  border-radius: var(--raio);
-  font-weight: 600;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: inherit;
   text-decoration: none;
 }
+.topo__entrar {
+  grid-area: entrar;
+}
+.topo__nav {
+  grid-area: menu;
+}
+.topo__menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.topo__menu a {
+  display: block;
+  padding-block: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--cor-noite-suave);
+  text-decoration: none;
+  text-underline-offset: 0.3em;
+  transition: color var(--transicao);
+}
+.topo__menu a:hover {
+  color: var(--cor-luz);
+  text-decoration: underline;
+}
 
-/* ---------- 6. Cartões de funcionalidades (Grid) ---------- */
-.grid-cartoes {
+/* ---------- 4. Botões ---------- */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem; /* alvo de toque confortável */
+  padding: 0.5em 1.3em; /* em: cresce com a letra do botão */
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  border: 2px solid transparent;
+  border-radius: var(--raio-controlo);
+  cursor: pointer;
+  transition:
+    color var(--transicao),
+    background-color var(--transicao);
+}
+.botao--principal {
+  color: var(--cor-noite);
+  background: var(--cor-luz);
+}
+.botao--principal:hover {
+  background: var(--cor-noite-texto);
+}
+.botao--contorno {
+  color: var(--cor-noite-texto);
+  border-color: currentColor;
+}
+.botao--contorno:hover {
+  color: var(--cor-noite);
+  background: var(--cor-noite-texto);
+}
+.botao--formulario {
+  color: var(--cor-sobre-azulejo);
+  background: var(--cor-azulejo);
+}
+.botao--formulario:hover {
+  background: var(--cor-azulejo-escuro);
+}
+
+/* ---------- 5. Hero ---------- */
+.hero {
+  color: var(--cor-noite-texto);
+  /* Anoitecer: escuro em cima e mais claro junto ao chão, onde está o prédio */
+  background: linear-gradient(var(--cor-noite), var(--cor-noite-media));
+  /* Sobe 1px: em alguns zooms via-se uma linha clara entre o cabeçalho e o hero */
+  margin-top: -1px;
+}
+.hero__interior {
   display: grid;
-  grid-template-columns: 1fr;   /* mobile: uma coluna */
+  gap: var(--espaco-4);
+  padding-top: clamp(2.5rem, 1rem + 5vw, 4.5rem);
+}
+.hero__destaque {
+  color: var(--cor-luz);
+}
+.hero__resumo {
+  max-width: 34ch;
+  margin-block: var(--espaco-3);
+  font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.4375rem);
+  color: var(--cor-noite-suave);
+}
+.hero__acoes {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--espaco-2);
 }
 
-/* ---------- 7. Rodapé ---------- */
-.footer-inner {
+/* ---------- 6. Prédio interativo ---------- */
+.hero__predio {
   display: grid;
-  gap: var(--espaco-4);
-  padding-block: var(--espaco-4);
+  justify-items: center;
+  gap: var(--espaco-2);
+}
+.predio__convite {
+  max-width: 32ch;
+  font-size: 1rem;
+  text-align: center;
+  color: var(--cor-noite-suave);
+}
+/* Duas colunas de janelas; a placa e a porta ocupam as duas.
+   Sem padding em baixo: o prédio assenta no chão */
+.predio {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem var(--espaco-3);
+  width: min(100%, 20rem);
+  padding: var(--espaco-2) var(--espaco-3) 0;
+  background: var(--cor-parede);
+  border-top: 0.9rem solid var(--cor-noite-suave); /* cornija */
+}
+.janela {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--cor-noite-texto);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+/* O vidro tem luz e o estore (::before) fica à frente. Janela acesa = estore subido:
+   o estado vê-se pela forma, e não só pela cor */
+.janela__vidro {
+  position: relative;
+  display: block;
+  height: 3.75rem;
+  overflow: hidden;
+  background: var(--cor-luz);
+  border: 0.25rem solid var(--cor-noite-suave);
+  border-radius: 0.15rem;
+  transition: border-color var(--transicao);
+}
+.janela__vidro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Riscas horizontais: as réguas do estore */
+  background: repeating-linear-gradient(
+    var(--cor-parede-escura) 0 0.4rem,
+    var(--cor-parede) 0.4rem 0.5rem
+  );
+  transform-origin: top;
+  transition: transform 350ms ease-out;
+}
+.janela[aria-pressed='true'] .janela__vidro::before {
+  transform: scaleY(0.15);
+}
+.janela:hover .janela__vidro {
+  border-color: var(--cor-noite-texto);
 }
 
-/* =========================================================
-   BREAKPOINTS (mobile-first: só min-width)
-   ========================================================= */
+/* Placa de latão, como a dos nomes à entrada do prédio */
+.predio__placa {
+  grid-column: 1 / -1;
+  display: grid;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--cor-placa-texto);
+  background: var(--cor-placa);
+  border-radius: var(--raio-placa);
+}
+.predio__quorum {
+  font-size: 1rem;
+}
+.predio__porta {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 3.25rem;
+  height: 3.5rem;
+  background: var(--cor-parede-escura);
+  border-radius: 2rem 2rem 0 0;
+}
 
-/* Tablet e acima */
-@media (min-width: 48em) {      /* 48em = 768px */
-  .header-inner {
-    flex-direction: row;
-    justify-content: space-between;
+/* ---------- 7. Secções ---------- */
+.seccao {
+  padding-block: var(--espaco-seccao);
+}
+.seccao--escura {
+  color: var(--cor-noite-texto);
+  background: var(--cor-noite);
+}
+.seccao--clara {
+  background: var(--cor-cal);
+}
+
+/* Cartões: uma coluna no telemóvel */
+.cartoes {
+  display: grid;
+  gap: var(--espaco-2);
+}
+.cartao {
+  padding: var(--espaco-3);
+  background: var(--cor-cal);
+  border-radius: var(--raio-painel);
+}
+.cartao__icone {
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: var(--espaco-2);
+  padding: 0.65rem;
+  fill: none;
+  stroke: var(--cor-latao);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: var(--cor-latao-fundo);
+  border-radius: var(--raio-controlo);
+}
+.cartao h3 {
+  margin-bottom: var(--espaco-1);
+}
+.cartao p {
+  color: var(--cor-pedra);
+}
+
+/* Vídeo */
+.video {
+  margin: 0;
+}
+.video video {
+  width: 100%;
+  border-radius: var(--raio-painel);
+}
+.video figcaption {
+  margin-top: var(--espaco-1);
+  font-size: 1rem;
+  color: var(--cor-noite-suave);
+}
+.transcricao {
+  max-width: 65ch; /* largura de leitura */
+  margin-top: var(--espaco-3);
+}
+.transcricao summary {
+  width: fit-content;
+  padding-block: 0.4rem;
+  font-weight: 700;
+  color: var(--cor-luz);
+  cursor: pointer;
+}
+.transcricao p {
+  margin-top: var(--espaco-2);
+  color: var(--cor-noite-suave);
+}
+
+/* Passos: o número vem de um contador CSS e aparece como a placa de um andar */
+.passos {
+  display: grid;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+.passo {
+  counter-increment: passo;
+}
+.passo::before {
+  content: counter(passo) '.º';
+  display: inline-block;
+  margin-bottom: var(--espaco-2);
+  padding: 0.1rem 0.8rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--cor-latao);
+  background: var(--cor-latao-fundo);
+  border: 1px solid currentColor;
+  border-radius: var(--raio-placa);
+}
+.passo h3 {
+  margin-bottom: var(--espaco-1);
+}
+.passo p {
+  max-width: 38ch;
+  color: var(--cor-pedra);
+}
+
+/* ---------- 8. Contacto ---------- */
+.contacto {
+  display: grid;
+  gap: var(--espaco-4);
+}
+.contacto h2 {
+  margin-bottom: var(--espaco-2);
+}
+.contacto__nota {
+  max-width: 45ch;
+  margin-top: var(--espaco-2);
+  font-size: 1rem;
+  color: var(--cor-pedra);
+}
+.formulario {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  background: var(--cor-papel);
+  border-radius: var(--raio-painel);
+}
+.campo label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+.campo :is(input, textarea) {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: var(--cor-papel);
+  border: 1px solid var(--cor-pedra);
+  border-radius: var(--raio-controlo);
+}
+.campo textarea {
+  resize: vertical;
+}
+/* Campo inválido: borda mais grossa e mensagem em texto, nunca só a cor */
+.campo :is(input, textarea)[aria-invalid='true'] {
+  border: 2px solid var(--cor-erro);
+}
+.campo__ajuda {
+  margin-top: 0.25rem;
+  font-size: 1rem;
+  color: var(--cor-pedra);
+}
+.campo__erro {
+  margin-top: 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--cor-erro);
+}
+.formulario__sucesso {
+  font-weight: 600;
+  color: var(--cor-sucesso);
+}
+
+/* ---------- 9. Rodapé ---------- */
+.rodape {
+  padding-block: var(--espaco-4);
+  font-size: 1rem;
+  color: var(--cor-noite-suave);
+  background: var(--cor-noite);
+}
+.rodape__interior {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+}
+.rodape a {
+  color: var(--cor-luz);
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- 10. Ecrãs maiores (da menor para a maior largura, S05) ---------- */
+
+/* 40em: cada cartão já fica com cerca de 18rem, o que chega para duas colunas
+   sem partir o texto a cada três palavras */
+@media (min-width: 40em) {
+  .cartoes {
+    grid-template-columns: 1fr 1fr;
   }
-
-  .grid-cartoes {
-    grid-template-columns: repeat(3, 1fr);
+  .passos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
 
-  .footer-inner {
-    grid-template-columns: 2fr 1fr;   /* formulário largo + info estreita */
+/* 52em: o menu passa a caber na mesma linha que a marca e o botão, e o prédio (20rem)
+   cabe ao lado do título sem o apertar */
+@media (min-width: 52em) {
+  .topo__interior {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'marca menu entrar';
+  }
+  .topo__menu {
+    justify-content: flex-end;
+  }
+  .hero__interior {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+  .hero__texto {
+    align-self: center;
+    padding-bottom: var(--espaco-4);
+  }
+  .contacto {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+/* 68em: há espaço para os quatro cartões numa só linha, com cerca de 15rem cada um */
+@media (min-width: 68em) {
+  .cartoes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 11. Preferências do utilizador (S05) ---------- */
+
+/* Modo escuro: só mudam as variáveis */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cor-tinta: #e5eaf0;
+    --cor-pedra: #a3aebb;
+    --cor-cal: #1b2632;
+    --cor-papel: #111922;
+    --cor-azulejo: #8fb6ec;
+    --cor-azulejo-escuro: #b9d2f4;
+    --cor-sobre-azulejo: #0f1720;
+    --cor-latao: #ebc27a;
+    --cor-latao-fundo: #352a14;
+    --cor-erro: #f2a39c;
+    --cor-sucesso: #86d4a3;
+  }
+}
+
+/* Quem pede menos movimento ao sistema não vê o estore a subir nem a página a deslizar
+   (um dos raros casos em que !important é aceitável) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

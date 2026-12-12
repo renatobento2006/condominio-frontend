@@ -4,141 +4,241 @@
   <meta charset="UTF-8">
   <!-- Essencial para o mobile-first: sem isto o telemóvel "finge" ser um ecrã de 980px -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CondoGest: gestão de condomínios simples. Assembleias, votações online e comunicação entre condóminos num só lugar.">
-  <title>CondoGest · Gestão de Condomínios</title>
+  <meta name="description" content="CondoGest: convoque assembleias, vote online e acompanhe as quotas do condomínio num só lugar.">
+  <title>CondoGest · Gestão de condomínio sem papéis</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <!-- A letra é descarregada cedo, para o título não "saltar" quando ela chega -->
+  <link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <!-- defer: descarrega em paralelo e só corre depois de o HTML estar todo lido (S06) -->
+  <script src="js/main.js" defer></script>
 </head>
 <body>
 
-  <!-- Link escondido que aparece ao carregar em Tab: permite saltar o menu (acessibilidade) -->
-  <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
+  <!-- Link escondido que aparece ao carregar em Tab: permite saltar o menu -->
+  <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
 
   <!-- ===================== CABEÇALHO ===================== -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="logo" href="#" aria-label="CondoGest, página inicial">Condo<span>Gest</span></a>
+  <header class="topo">
+    <div class="contentor topo__interior">
+      <a class="marca" href="index.html">
+        <!-- alt vazio: a imagem é decorativa, o nome está escrito ao lado -->
+        <img src="assets/favicon.svg" alt="" width="32" height="32">
+        CondoGest
+      </a>
 
-      <nav aria-label="Navegação principal">
-        <ul class="nav-list">
+      <nav class="topo__nav" aria-label="Principal">
+        <ul class="topo__menu">
           <li><a href="#funcionalidades">Funcionalidades</a></li>
           <li><a href="#video">Vídeo</a></li>
           <li><a href="#contacto">Contacto</a></li>
         </ul>
       </nav>
+
+      <a class="botao botao--contorno topo__entrar" href="https://condominio-frontend-indol.vercel.app/entrar">Entrar</a>
     </div>
   </header>
 
-  <!-- ===================== CONTEÚDO PRINCIPAL ===================== -->
   <main id="conteudo">
 
-    <!-- HERO: a primeira coisa que o visitante vê -->
-    <section class="hero" aria-labelledby="hero-titulo">
-      <div class="container hero-inner">
-        <h1 id="hero-titulo">O seu condomínio, organizado num só lugar</h1>
-        <p class="hero-texto">
-          Marque assembleias, vote online com segurança e acompanhe todas as decisões do prédio,
-          sem papéis nem reuniões intermináveis.
-        </p>
-        <div class="hero-acoes">
-          <a class="btn btn-primario" href="#contacto">Pedir demonstração</a>
-          <a class="btn btn-secundario" href="#video">Ver vídeo</a>
+    <!-- ===================== HERO ===================== -->
+    <section class="hero" aria-labelledby="titulo-hero">
+      <div class="contentor hero__interior">
+        <div class="hero__texto">
+          <h1 id="titulo-hero">Gestão de condomínio <span class="hero__destaque">sem papéis</span></h1>
+          <p class="hero__resumo">
+            Convoque assembleias, vote a partir de casa e saiba sempre como estão as quotas do seu prédio.
+          </p>
+          <div class="hero__acoes">
+            <a class="botao botao--principal" href="#video">Ver como funciona</a>
+            <a class="botao botao--contorno" href="#contacto">Pedir demonstração</a>
+          </div>
+        </div>
+
+        <!-- PRÉDIO INTERATIVO (R3): cada janela é uma fração. Clicar abre o estore e acende a luz:
+             essa fração "votou". O main.js conta as janelas acesas e diz se há quórum.
+             São <button> verdadeiros: funcionam com o teclado sem código extra.
+             aria-pressed diz ao leitor de ecrã se a janela está acesa. -->
+        <div class="hero__predio">
+          <p class="predio__convite" id="convite-predio">Experimente: cada janela é uma fração. Acenda-a para votar.</p>
+
+          <div class="predio" role="group" aria-labelledby="convite-predio">
+            <button type="button" class="janela" aria-pressed="false"><span class="janela__vidro"></span>4.º Esq</button>
+            <button type="button" class="janela" aria-pressed="true"><span class="janela__vidro"></span>4.º Dto</button>
+            <button type="button" class="janela" aria-pressed="false"><span class="janela__vidro"></span>3.º Esq</button>
+            <button type="button" class="janela" aria-pressed="false"><span class="janela__vidro"></span>3.º Dto</button>
+            <button type="button" class="janela" aria-pressed="true"><span class="janela__vidro"></span>2.º Esq</button>
+            <button type="button" class="janela" aria-pressed="false"><span class="janela__vidro"></span>2.º Dto</button>
+            <button type="button" class="janela" aria-pressed="false"><span class="janela__vidro"></span>1.º Esq</button>
+            <button type="button" class="janela" aria-pressed="true"><span class="janela__vidro"></span>1.º Dto</button>
+
+            <!-- role="status": o leitor de ecrã anuncia o texto quando o JavaScript o muda -->
+            <p class="predio__placa" role="status">
+              <strong class="predio__votos">3 de 8 votaram</strong>
+              <span class="predio__quorum">Faltam 2 para o quórum</span>
+            </p>
+            <span class="predio__porta"></span>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- FUNCIONALIDADES: cada cartão é um <article> porque faz sentido sozinho -->
-    <section id="funcionalidades" class="funcionalidades" aria-labelledby="func-titulo">
-      <div class="container">
-        <h2 id="func-titulo">Funcionalidades</h2>
+    <!-- ===================== FUNCIONALIDADES ===================== -->
+    <section id="funcionalidades" class="seccao" aria-labelledby="titulo-funcionalidades">
+      <div class="contentor">
+        <h2 id="titulo-funcionalidades">As decisões e as contas do prédio, num só lugar</h2>
 
-        <div class="grid-cartoes">
+        <!-- Cada cartão é um <article>: faz sentido sozinho.
+             Os ícones são SVG desenhados por nós e decorativos (aria-hidden). -->
+        <div class="cartoes">
           <article class="cartao">
+            <svg class="cartao__icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4"/>
+            </svg>
             <h3>Assembleias</h3>
-            <p>Crie e consulte assembleias com ordem de trabalhos, data e local.</p>
+            <p>O administrador marca a data e escreve a ordem de trabalhos. Todos os proprietários a veem na app.</p>
           </article>
 
           <article class="cartao">
-            <h3>Votação online</h3>
-            <p>Cada condómino vota uma única vez. Votos duplicados são bloqueados automaticamente.</p>
+            <svg class="cartao__icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 12h16v8H4zM8 12V5h8v7M10 8h4"/>
+            </svg>
+            <h3>Votação com quórum</h3>
+            <p>Cada fração vota uma só vez. A app conta os votos e avisa quando há quórum.</p>
           </article>
 
           <article class="cartao">
-            <h3>Acesso seguro</h3>
-            <p>Autenticação por token: só os condóminos registados acedem aos dados do prédio.</p>
+            <svg class="cartao__icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM15 9.5a3.5 3.5 0 1 0 0 5M8 11h5M8 13h5"/>
+            </svg>
+            <h3>Quotas</h3>
+            <p>Veja o que está pago e o que falta, mês a mês, e registe pagamentos, mesmo que sejam parciais.</p>
+          </article>
+
+          <article class="cartao">
+            <svg class="cartao__icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M6 3h12a1 1 0 0 1 1 1v17H5V4a1 1 0 0 1 1-1zM9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>
+            </svg>
+            <h3>Frações</h3>
+            <p>Cada proprietário vê as suas. O administrador vê o prédio todo e quem tem quotas em atraso.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- VÍDEO PROMOCIONAL (requisito R2: vídeo com legendas WebVTT) -->
-    <section id="video" class="video" aria-labelledby="video-titulo">
-      <div class="container">
-        <h2 id="video-titulo">Veja como funciona</h2>
+    <!-- ===================== VÍDEO (R2) ===================== -->
+    <section id="video" class="seccao seccao--escura" aria-labelledby="titulo-video">
+      <div class="contentor">
+        <h2 id="titulo-video">Veja a app por dentro</h2>
 
-        <figure class="video-figura">
+        <figure class="video">
+          <!-- width e height reservam o espaço: a página não salta quando o vídeo chega.
+               preload="metadata": só descarrega a duração até alguém carregar no play. -->
           <video controls preload="metadata" width="1280" height="720" poster="assets/media/poster.jpg">
+            <!-- Primeiro o formato mais leve, depois o mais compatível (S02) -->
+            <source src="assets/media/promo.webm" type="video/webm">
             <source src="assets/media/promo.mp4" type="video/mp4">
-            <!-- kind="captions" + default: legendas ativas por omissão -->
+            <!-- captions: legendas na língua da fala, para quem não ouve -->
             <track kind="captions" src="assets/media/promo.pt.vtt" srclang="pt" label="Português" default>
-            <!-- Mensagem para browsers que não suportam <video> -->
-            <p>O seu browser não suporta vídeo. <a href="assets/media/promo.mp4">Descarregue o vídeo</a>.</p>
+            <p><a href="assets/media/promo.mp4">Descarregar o vídeo</a></p>
           </video>
-          <figcaption>Demonstração de uma votação numa assembleia de condóminos (1 min).</figcaption>
+          <figcaption>A app CondoGest com dados de exemplo.</figcaption>
         </figure>
+
+        <details class="transcricao">
+          <summary>Ler a transcrição do vídeo</summary>
+          <p>
+            Este é o CondoGest, a aplicação de gestão do condomínio.
+            Ao entrar, o Pedro vê logo quanto tem por pagar e quando é a próxima assembleia.
+          </p>
+          <p>
+            Na página da assembleia estão a ordem de trabalhos e a votação. Cada janela acesa é uma fração que já votou.
+            O Pedro escolhe a fração, vota a favor e envia.
+            O voto fica registado na hora. Já só falta um para o quórum.
+            Depois vota pela segunda fração. Agora há quórum: mais de metade do prédio já votou.
+          </p>
+          <p>
+            Nas frações, vê o que está pago e o que falta em cada mês.
+            Também pode registar um pagamento, e o saldo é atualizado na hora.
+            Com o CondoGest, as decisões e as contas do prédio ficam num só lugar, sem papéis.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== COMO FUNCIONA ===================== -->
+    <section class="seccao" aria-labelledby="titulo-passos">
+      <div class="contentor">
+        <h2 id="titulo-passos">Três passos até à decisão</h2>
+
+        <!-- <ol>: a ordem conta. Os números são escritos pelo CSS, como placas de andar -->
+        <ol class="passos">
+          <li class="passo">
+            <h3>Convocar</h3>
+            <p>O administrador cria a assembleia com a data e os pontos a discutir.</p>
+          </li>
+          <li class="passo">
+            <h3>Votar</h3>
+            <p>Cada proprietário vota a favor, contra ou abstém-se, no telemóvel ou no computador.</p>
+          </li>
+          <li class="passo">
+            <h3>Encerrar</h3>
+            <p>Com mais de metade das frações a votar há quórum, e o resultado fica guardado.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================== CONTACTO (R3) ===================== -->
+    <section id="contacto" class="seccao seccao--clara" aria-labelledby="titulo-contacto">
+      <div class="contentor contacto">
+        <div>
+          <h2 id="titulo-contacto">Peça uma demonstração</h2>
+          <p>Conte-nos quantas frações tem o prédio e o que mais trabalho lhe dá.</p>
+          <p class="contacto__nota">
+            O CondoGest é um projeto académico: o formulário verifica os dados, mas não os envia nem os guarda.
+          </p>
+        </div>
+
+        <!-- Sem JavaScript valem o required e o type="email" do browser.
+             Com JavaScript, o main.js desliga os balões do browser e mostra
+             as mensagens em português, junto a cada campo.
+             method="post": se o script falhar, os dados não ficam escritos no endereço. -->
+        <form class="formulario" method="post">
+          <div class="campo">
+            <label for="nome">Nome</label>
+            <input type="text" id="nome" name="nome" autocomplete="name" required aria-describedby="erro-nome">
+            <p class="campo__erro" id="erro-nome"></p>
+          </div>
+
+          <div class="campo">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="erro-email">
+            <p class="campo__erro" id="erro-email"></p>
+          </div>
+
+          <div class="campo">
+            <label for="mensagem">Mensagem</label>
+            <textarea id="mensagem" name="mensagem" rows="4" required minlength="10" aria-describedby="ajuda-mensagem erro-mensagem"></textarea>
+            <p class="campo__ajuda" id="ajuda-mensagem">Pelo menos 10 caracteres.</p>
+            <p class="campo__erro" id="erro-mensagem"></p>
+          </div>
+
+          <button type="submit" class="botao botao--formulario">Pedir demonstração</button>
+          <p class="formulario__sucesso" role="status"></p>
+        </form>
       </div>
     </section>
 
   </main>
 
-  <!-- ===================== RODAPÉ COM FORMULÁRIO ===================== -->
-  <footer id="contacto" class="site-footer">
-    <div class="container footer-inner">
-
-      <section class="contacto" aria-labelledby="contacto-titulo">
-        <h2 id="contacto-titulo">Fale connosco</h2>
-        <p>Deixe-nos o seu contacto e marcamos uma demonstração gratuita.</p>
-
-        <!-- novalidate será adicionado no passo do JavaScript (R3), quando a validação for nossa -->
-        <form id="form-contacto" class="form" action="#" method="post">
-          <div class="campo">
-            <label for="nome">Nome</label>
-            <input type="text" id="nome" name="nome" autocomplete="name" required
-                   aria-describedby="erro-nome">
-            <!-- aria-live: o leitor de ecrã anuncia o erro quando o JS o escrever aqui -->
-            <p class="erro" id="erro-nome" aria-live="polite"></p>
-          </div>
-
-          <div class="campo">
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" autocomplete="email" required
-                   aria-describedby="erro-email">
-            <p class="erro" id="erro-email" aria-live="polite"></p>
-          </div>
-
-          <div class="campo">
-            <label for="mensagem">Mensagem</label>
-            <textarea id="mensagem" name="mensagem" rows="4" required
-                      aria-describedby="erro-mensagem"></textarea>
-            <p class="erro" id="erro-mensagem" aria-live="polite"></p>
-          </div>
-
-          <button type="submit" class="btn btn-primario">Enviar mensagem</button>
-          <p class="form-sucesso" id="form-sucesso" role="status"></p>
-        </form>
-      </section>
-
-      <div class="footer-info">
-        <address>
-          CondoGest<br>
-          <a href="mailto:geral@condogest.pt">geral@condogest.pt</a>
-        </address>
-        <p><small>&copy; 2026 CondoGest. Projeto académico de Programação Web (Front-End).</small></p>
-      </div>
-
+  <!-- ===================== RODAPÉ ===================== -->
+  <footer class="rodape">
+    <div class="contentor rodape__interior">
+      <p>CondoGest, gestão de condomínio. Projeto de Programação Web (Front-End), IPMAIA 2026/2027.</p>
+      <p><a href="https://condominio-frontend-indol.vercel.app/entrar">Entrar na app</a></p>
     </div>
   </footer>
 
-  <!-- defer: o script só corre depois de o HTML estar todo carregado -->
-  <script src="js/main.js" defer></script>
 </body>
 </html>
