@@ -15,6 +15,7 @@ import DetalheAssembleia from './paginas/DetalheAssembleia.jsx';
 import NovaAssembleia from './paginas/NovaAssembleia.jsx';
 import Fracoes from './paginas/Fracoes.jsx';
 import DetalheFracao from './paginas/DetalheFracao.jsx';
+import NovoProprietario from './paginas/NovoProprietario.jsx';
 import NaoEncontrado from './paginas/NaoEncontrado.jsx';
 
 // Tabela de rotas da SPA: as filhas aparecem dentro do <Outlet /> do Layout
@@ -63,6 +64,15 @@ const router = createBrowserRouter([
         element: (
           <RotaProtegida>
             <Fracoes />
+          </RotaProtegida>
+        ),
+      },
+      {
+        // Fica dentro de "fracoes" para o menu continuar marcado em "Frações"
+        path: 'fracoes/novo-proprietario',
+        element: (
+          <RotaProtegida soAdmin>
+            <NovoProprietario />
           </RotaProtegida>
         ),
       },

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { textoDoErro } from '../api.js';
 import { useDados } from '../hooks/useDados.js';
 import { useTitulo } from '../hooks/useTitulo.js';
@@ -15,6 +15,7 @@ import { formatarEuros } from '../utils/formatarMoeda.js';
 export default function DetalheFracao() {
   const { id } = useParams();
   const { eAdmin } = useSessao();
+  const local = useLocation(); // state.aviso: mensagem trazida da página "Novo proprietário"
   const { dados, erro, aCarregar, recarregar } = useDados('/apartments/' + id);
 
   const [quotaAPagar, setQuotaAPagar] = useState(null); // quota escolhida: abre a janela
@@ -48,6 +49,11 @@ export default function DetalheFracao() {
         {fracao && (
           <p className="pagina__resumo">
             {fracao.floor}.º piso, {fracao.owner ? fracao.owner.name : 'sem proprietário'}
+          </p>
+        )}
+        {local.state?.aviso && (
+          <p className="aviso" role="status">
+            {local.state.aviso}
           </p>
         )}
       </header>

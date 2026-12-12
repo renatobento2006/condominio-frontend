@@ -195,7 +195,7 @@ a:hover {
    a toda a largura. Com Flexbox e flex-wrap ficavam três linhas (153px de cabeçalho). */
 .topo__interior {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr); /* a sessão pode encolher (320px) */
   grid-template-areas:
     'marca sessao'
     'nav   nav';
@@ -230,7 +230,8 @@ a:hover {
 
 .topo__menu {
   display: flex;
-  gap: var(--espaco-2);
+  flex-wrap: wrap; /* em 320px, "As minhas frações" passa para a linha de baixo */
+  gap: 0 var(--espaco-2);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -265,8 +266,10 @@ a:hover {
 .topo__sessao {
   grid-area: sessao;
   display: flex;
+  flex-wrap: wrap; /* só em 320px: o botão Sair fica por baixo do nome */
+  justify-content: flex-end;
   align-items: center;
-  gap: var(--espaco-2);
+  gap: 0.35rem var(--espaco-2);
 }
 /* No telemóvel a etiqueta "Administração" fica por baixo do nome, para caber ao lado da marca */
 .topo__utilizador {

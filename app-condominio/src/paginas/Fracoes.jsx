@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { textoDoErro } from '../api.js';
 import { useDados } from '../hooks/useDados.js';
 import { useTitulo } from '../hooks/useTitulo.js';
@@ -31,6 +32,12 @@ export default function Fracoes() {
         </h1>
         {fracoes.length > 0 && (
           <p className="pagina__resumo">{resumo(eAdmin, fracoes, emDivida, totalEmDivida)}</p>
+        )}
+        {/* Só o administrador regista proprietários (a API devolve 403 aos outros) */}
+        {eAdmin && (
+          <Link to="/fracoes/novo-proprietario" className="botao botao--principal pagina__acao">
+            Novo proprietário
+          </Link>
         )}
       </header>
 

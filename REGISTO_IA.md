@@ -346,6 +346,23 @@
 
 ---
 
+### 20 · Novo proprietário (administrador) — 12/12/2026
+
+**Pedido:** Perguntei à IA se valia a pena fazer o registo de proprietários. Ela respondeu que não era preciso para cumprir o enunciado, mas decidi fazê-lo. Pedi-lhe também ideias para o que ainda falte no projeto.
+
+**O que a IA fez:**
+- **Página `NovoProprietario.jsx`** (rota `fracoes/novo-proprietario`, só para o administrador), com o mesmo padrão da "Nova assembleia": formulário controlado, erros 422 junto a cada campo e, no fim, abre a fração com um aviso. A lista só mostra as frações sem dono, calculadas com `filter` a partir de `GET /apartments`. Se não houver nenhuma, a página diz isso em vez de mostrar o formulário.
+- **Palavra-passe inicial** definida pelo administrador, com uma caixa para a mostrar. Na base de dados fica guardada com hash.
+- **Ícone do separador:** o da app ainda era o do Vite; passou a ser o prédio da landing page.
+
+**Erros encontrados, e corrigidos:**
+1. **A API trocava o dono de uma fração sem avisar:** se se registasse alguém numa fração ocupada, o `POST /owners` substituía o proprietário. A IA escreveu primeiro um teste que falhou e provou o problema, e só depois corrigiu a regra no `StoreOwnerRequest` (a fração tem de ter `user_id` vazio; senão, 422). A verificação fica na API porque a lista do React é só conforto, não é segurança.
+2. **O cabeçalho não cabia em 320 px:** a página deslizava para o lado em todas as páginas do administrador, um problema anterior a esta interação. Agora o botão "Sair" e o menu passam para a linha de baixo quando não cabem (`flex-wrap`).
+
+**Como verifiquei:** testes automáticos da API (41 a passar, 4 deles novos), lint e build sem erros. No Chrome, com uma cópia da base de dados: formulário vazio, email repetido, palavra-passe curta e registo com sucesso. Depois, a nova proprietária entrou com a sua conta, viu só a sua fração e não conseguiu abrir a página do administrador. Nenhuma página desliza para o lado entre 320 e 1280 px, nos dois papéis.
+
+---
+
 ## Reflexão
 
 
