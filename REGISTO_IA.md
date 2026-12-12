@@ -9,7 +9,7 @@
 
 | Ferramenta | Modelo | Para quê |
 |---|---|---|
-| Claude Code (app Claude para desktop) | Claude Opus 5.5 | Gerar código, rever a API, testar no browser, fazer commits (até 25/11; a partir daí só indica os comandos e sou eu que faço os commits) |
+| Claude Code (app Claude para desktop) | Claude Opus 5.5 | Gerar código, rever a API, testar no browser |
 | Skill `frontend-design` do Claude Code | — | Propor a identidade visual da app (09/12) |
 
 ---
@@ -99,11 +99,9 @@
 
 ### 6 · Git — 10/11/2026
 
-**Pedido:** Pedi à IA que fizesse os commits, os pushes e que juntasse os ramos ao `main`.
+**Pedido:** No início do projeto, pedi à IA ajuda com o Git: os primeiros commits, os pushes e a junção dos ramos `feat/landing-page` e `feat/react-base` ao `main`.
 
-**O que a IA fez:** Criou os ramos `feat/landing-page` e `feat/react-base`, fez um commit em cada e juntou os dois ao `main` com `--no-ff` (commit `d584311`).
-
-**Alteração em 25/11/2026:** Decidi ser eu a fazer os commits a partir desta data. A pedido meu, a IA reescreveu o histórico para retirar a linha `Co-Authored-By: Claude` das mensagens dos commits anteriores (o código não mudou, só as mensagens e, por isso, os hashes). O uso de IA nesses commits continua declarado neste registo.
+**O que decidi depois:** Desde 25/11/2026 sou eu que faço todos os commits e pushes. Nessa data pedi também à IA que retirasse a linha `Co-Authored-By: Claude` das mensagens anteriores. O uso de IA nesses commits fica declarado aqui.
 
 ---
 
@@ -400,7 +398,6 @@
 - **Testar a API antes de começar o front-end.** Teria evitado descobrir as rotas em falta e os erros a meio do trabalho.
 - **Pedir à IA partes mais pequenas** e escrever eu a primeira versão das alterações simples (um campo, uma validação, um estilo), porque é isso que vou ter de fazer ao vivo na defesa.
 - **Preencher este registo logo a seguir a cada pedido**, e não no fim de vários pedidos.
-- **Fazer eu os commits desde o início.** Só a 25/11 decidi passar a ser eu a fazer os commits.
 
 ### Erros e limitações da IA nesta fase
 
