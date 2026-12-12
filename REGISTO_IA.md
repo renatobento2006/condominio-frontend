@@ -342,7 +342,7 @@
 2. **Promessa falsa no texto:** o título dizia que o que o prédio paga ficava "à vista de todos". Na app, cada proprietário só vê as suas quotas (interação 15). O título e a última frase do vídeo foram corrigidos.
 3. **Vídeo sem índice:** os ficheiros gravados pelo Chrome não deixavam avançar para o meio. Foram convertidos e o salto para os 30 segundos foi testado nos dois formatos.
 
-**Como verifiquei:** testes automáticos no Chrome a 320, 375, 640, 768, 832, 1024, 1088, 1280 e 1440 px: nenhuma largura desliza na horizontal. O contraste mais baixo é 5,5:1, nos modos claro e escuro. Com o teclado, o Tab segue a ordem visual e o Espaço acende as janelas. No formulário testei campos vazios, email errado, só espaços e `<b>Ana</b>` no nome (aparece como texto). Falta correr o validador do W3C e o Lighthouse.
+**Como verifiquei:** testes automáticos no Chrome a 320, 375, 640, 768, 832, 1024, 1088, 1280 e 1440 px: nenhuma largura desliza na horizontal. O contraste mais baixo é 5,5:1, nos modos claro e escuro. Com o teclado, o Tab segue a ordem visual e o Espaço acende as janelas. No formulário testei campos vazios, email errado, só espaços e `<b>Ana</b>` no nome (aparece como texto). Depois de publicada em https://condominio-frontend-landing-page.vercel.app, os mesmos testes foram repetidos no endereço público. **Corridos por mim nesse endereço:** validador do W3C com zero erros e Lighthouse com 100 em Acessibilidade.
 
 ---
 
