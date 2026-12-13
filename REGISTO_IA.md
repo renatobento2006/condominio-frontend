@@ -380,6 +380,20 @@
 
 ---
 
+### 22 · README — 13/12/2026
+
+**Pedido:** Pedi à IA que escrevesse o `README.md` da raiz, que estava vazio (R8).
+
+**O que a IA fez:** Leu as rotas, o `package.json`, os pedidos feitos à API e o seeder, e escreveu o ficheiro com os endereços, as contas de teste, a instalação, a organização do código, a ligação à API e a tabela de requisitos. Trocou também o `app-condominio/README.md`, que ainda era o modelo do Vite, por uma ligação para o da raiz.
+
+**Erros encontrados, e corrigidos:**
+1. **Versão do Node errada:** a primeira versão pedia o Node 20.19 (o mínimo do Vite), mas o React Router 8 exige o 22.22.
+2. **Permissão incompleta:** dizia que só o dono da fração podia votar. Na `AssemblyPolicy`, o administrador também pode.
+
+**Como verifiquei:** a IA clonou os dois repositórios para uma pasta temporária e seguiu os passos: base de dados criada, aplicação a abrir com as três contas e legendas do vídeo a aparecer. Os 50 testes da API passaram, e o lint e o build não deram erros. A única parte não testada de raiz foi o `composer install`: as dependências do PHP foram copiadas do projeto, para não as descarregar outra vez.
+
+---
+
 ## Reflexão
 
 
